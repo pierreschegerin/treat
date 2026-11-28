@@ -3,18 +3,31 @@
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CirclePlay, Clock3, Heart } from "lucide-react";
+import { ArrowUpRight, ChevronDown, CirclePlay, Clock3, Heart, HeartHandshake } from "lucide-react";
+import { CoinBalance } from "@/components/coin-ui";
 import { TreatTabs } from "@/components/treat-tabs";
+import { Button } from "@/components/ui/button";
 import { videos, type MovementVideo } from "@/lib/mock-data";
-import { awardVideo, readWatchedVideos, subscribeToCoins, watchedVideosSnapshot, VIDEO_REWARD } from "@/lib/coins";
+import { awardAction, awardVideo, completedActionsSnapshot, readCompletedActions, readWatchedVideos, subscribeToCoins, watchedVideosSnapshot, VIDEO_REWARD } from "@/lib/coins";
+import { endoArticles, type EndoArticle } from "@/lib/endo-articles";
 import { withBasePath } from "@/lib/assets";
+import { cn } from "@/lib/utils";
 
 const categories = [
-  { id: "Tout", label: "Tout", icon: "✨" },
-  { id: "Respiration", label: "Respiration", icon: "🌬️" },
-  { id: "Mobilité", label: "Mobilité", icon: "🤸" },
-  { id: "Bassin", label: "Bassin", icon: "🌿" },
+  { id: "tout", label: "Tout", icon: "✨" },
+  { id: "mouvements", label: "Mouvements", icon: "🌿" },
+  { id: "actus", label: "Actus", icon: "📰" },
+  { id: "comprendre", label: "Comprendre", icon: "💡" },
+  { id: "droits", label: "Droits & Aides", icon: "🤝" },
 ] as const;
+
+const ARTICLE_REWARD = 10;
+const overview = [...videos.slice(0, 1), ...endoArticles.slice(0, 3), ...videos.slice(1), ...endoArticles.slice(3)];
+const badgeStyles = {
+  actus: "bg-accent text-accent-foreground",
+  comprendre: "bg-secondary text-secondary-foreground",
+  droits: "bg-muted text-foreground",
+};
 
 function VideoCard({ video, earned }: { video: MovementVideo; earned: boolean }) {
   return (
@@ -61,38 +74,101 @@ function VideoCard({ video, earned }: { video: MovementVideo; earned: boolean })
   );
 }
 
-export default function MovementPage() {
+function ArticleCard({ article, actionId, read }: { article: EndoArticle; actionId: string; read: boolean }) {
+  return (
+    <article className="treat-card flex flex-col gap-3 rounded-3xl border-2 border-b-4 p-5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold">
+        <span className={cn("rounded-full px-2.5 py-1", badgeStyles[article.topic])}>{article.badge}</span>
+        <span className="flex items-center gap-1 text-muted-foreground">
+          <Clock3 size={14} aria-hidden="true" />{article.minutes} min
+        </span>
+      </div>
+      <h2 className="text-lg leading-snug font-extrabold tracking-tight text-[#45362f]">{article.title}</h2>
+      <p className="text-sm leading-relaxed text-[#685b53]">{article.summary}</p>
+      <details className="group border-t border-border">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          Lire l’article
+          <ChevronDown size={17} className="shrink-0 motion-safe:transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="flex flex-col gap-3 pb-2 text-sm leading-relaxed text-[#685b53]">
+          {article.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <ul aria-label="Sources" className="flex flex-col border-t border-border">
+            {article.sources.map(({ label, href }) => (
+              <li key={href}>
+                <a href={href} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-xs font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  {label}<ArrowUpRight size={14} className="shrink-0" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+      <Button
+        type="button"
+        variant={read ? "secondary" : "outline"}
+        disabled={read}
+        onClick={() => awardAction(actionId, ARTICLE_REWARD)}
+        className={cn(
+          "treat-press h-auto min-h-12 w-full rounded-2xl border-2 border-b-4 px-3 py-2 text-center font-extrabold whitespace-normal disabled:opacity-100 motion-reduce:transition-none",
+          read ? "border-[#dce7d8]" : "border-[#e6c7ba] bg-[#fff8f3] text-[#793e3a] hover:bg-accent hover:text-[#793e3a]",
+        )}
+      >
+        <span aria-live="polite">{read ? "Lu ✓" : `Lu & compris (+${ARTICLE_REWARD} Douceur)`}</span>
+      </Button>
+    </article>
+  );
+}
+
+export default function EndometriosisHubPage() {
   const watched = readWatchedVideos(useSyncExternalStore(subscribeToCoins, watchedVideosSnapshot, () => null));
+  const completed = readCompletedActions(useSyncExternalStore(subscribeToCoins, completedActionsSnapshot, () => null));
 
   return (
-    <div className="px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] min-[380px]:px-5">
-      <h1 className="treat-heading mb-4">Mouvement doux</h1>
-      <section className="treat-hero flex items-center gap-4 border-[#d6dfcb] bg-[radial-gradient(ellipse_at_62%_15%,#fff7e5_0%,#eaf1e3_70%,#dce8d6_100%)] p-4">
-        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/75 text-3xl">🌿</span>
-        <div>
-          <h2 className="text-xl leading-tight font-extrabold text-[#3f563e]">Bouge à ton rythme</h2>
-          <p className="mt-1 text-sm leading-snug text-[#4e624b]">Des séances filmées par une kinésithérapeute.</p>
+    <div className="px-3.5 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] min-[350px]:px-4 min-[380px]:px-5">
+      <header className="treat-hero flex flex-col gap-3 rounded-3xl p-5">
+        <div className="flex items-center justify-between gap-3">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/75 text-primary">
+            <HeartHandshake size={25} strokeWidth={2.4} />
+          </span>
+          <CoinBalance />
         </div>
-      </section>
+        <h1 className="treat-heading leading-tight">Comprendre &amp; Vivre avec l&apos;Endo</h1>
+        <p className="text-sm leading-snug font-semibold text-[#68554d]">Mouvements doux, actualités scientifiques et repères fiables</p>
+      </header>
 
-      <TreatTabs defaultValue="Tout" categories={categories} label="Catégories de mouvement" className="mt-5"
-        columnsClassName="grid-cols-[.8fr_1.4fr_1fr_1fr]">
+      <TreatTabs
+        defaultValue="tout"
+        categories={categories}
+        label="Catégories du hub Endométriose"
+        className="mt-5"
+        columnsClassName="grid-cols-[minmax(2rem,.65fr)_minmax(4.7rem,1.15fr)_minmax(2.35rem,.75fr)_minmax(4.65rem,1.2fr)_minmax(3.1rem,1fr)] justify-start gap-0.5 overflow-x-auto p-1 min-[350px]:gap-1 min-[350px]:p-1.5"
+      >
         {(id) => {
-          const visibleVideos = id === "Tout" ? videos : videos.filter((video) => video.category === id);
+          const entries = id === "tout" ? overview
+            : id === "mouvements" ? videos
+            : endoArticles.filter((article) => article.topic === id);
+
           return (
-            <ul className="treat-card-list space-y-3">
-              {visibleVideos.map((video) => (
-                <li key={video.id}><VideoCard video={video} earned={watched.includes(video.id)}/></li>
-              ))}
-            </ul>
+            <>
+              <ul className="treat-card-list flex flex-col gap-3">
+                {entries.map((entry) => {
+                  if ("youtubeId" in entry) {
+                    return <li key={entry.id}><VideoCard video={entry} earned={watched.includes(entry.id)} /></li>;
+                  }
+                  const actionId = `endo-article:${entry.id}`;
+                  return <li key={actionId}><ArticleCard article={entry} actionId={actionId} read={Boolean(completed[actionId])} /></li>;
+                })}
+              </ul>
+              {(id === "tout" || id === "mouvements") && (
+                <aside className="treat-card mt-5 flex items-start gap-3 border-[#ead4c7] bg-[#f6e8e1] p-4">
+                  <Heart size={18} className="mt-0.5 shrink-0 text-[#94524d]" aria-hidden="true" />
+                  <p className="text-sm leading-relaxed text-[#68554d]">Séances filmées par une kinésithérapeute. Tu peux adapter les mouvements ou simplement regarder. Arrête si une douleur apparaît ou augmente.</p>
+                </aside>
+              )}
+            </>
           );
         }}
       </TreatTabs>
-
-      <aside className="treat-card mt-5 flex items-start gap-3 border-[#ead4c7] bg-[#f6e8e1] p-4">
-        <Heart size={18} className="mt-0.5 shrink-0 text-[#94524d]" aria-hidden="true"/>
-        <p className="text-sm leading-relaxed text-[#68554d]">Tu peux adapter les mouvements ou simplement regarder. Arrête si une douleur apparaît ou augmente.</p>
-      </aside>
     </div>
   );
 }
