@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
-  basePath: "/treat",
+  basePath: process.env.NODE_ENV === "production" ? "/treat" : "",
   typescript: { ignoreBuildErrors: true },
   allowedDevOrigins: ["*.trycloudflare.com"],
   turbopack: {

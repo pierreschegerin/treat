@@ -6,6 +6,7 @@ import { useMascot, type LegacyAccessoryId, type ColorId } from "@/lib/mascot-st
 
 import { MascotAccessory, MascotPet } from "@/components/mascot-artwork";
 import { fitMascotAccessory, getMascotPose, mascotImageSize } from "@/components/mascot-fitting";
+import { withBasePath } from "@/lib/assets";
 import { shopCatalog } from "@/lib/shop-catalog";
 
 const aura: Record<ColorId, { glow: string; filter: string }> = {
@@ -37,7 +38,7 @@ export function MascotAvatar({ expression = 0, className = "w-48" }: { expressio
   const { width, height } = mascotImageSize;
   const imageStyle = { left: `${50 - pose.center / width * 100}%`, top: `${12 - pose.top / width * 100}%`, filter: theme.filter };
   const imageProps = {
-    src: `/images/mascotte-expression-${index + 1}.png`,
+    src: withBasePath(`/images/mascotte-expression-${index + 1}.png`),
     width,
     height,
     sizes: "(max-width: 400px) 62vw, 250px",

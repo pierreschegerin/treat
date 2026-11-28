@@ -7,6 +7,7 @@ import { ArrowUpRight, CirclePlay, Clock3, Heart } from "lucide-react";
 import { TreatTabs } from "@/components/treat-tabs";
 import { videos, type MovementVideo } from "@/lib/mock-data";
 import { awardVideo, readWatchedVideos, subscribeToCoins, watchedVideosSnapshot, VIDEO_REWARD } from "@/lib/coins";
+import { withBasePath } from "@/lib/assets";
 
 const categories = [
   { id: "Tout", label: "Tout", icon: "✨" },
@@ -51,7 +52,7 @@ function VideoCard({ video, earned }: { video: MovementVideo; earned: boolean })
             {video.creator}
           </p>
           <span className={`flex shrink-0 items-center gap-1 rounded-full border py-1 pl-1 pr-2.5 text-xs font-extrabold ${earned ? "border-[#dce7d8] bg-[#eef5eb] text-[#586e5c]" : "border-[#e9d6aa] bg-[#fff5db] text-[#80531d]"}`} aria-label={earned ? `${VIDEO_REWARD} pièces déjà gagnées` : `Gagne ${VIDEO_REWARD} pièces en ouvrant cette vidéo`}>
-            <span className="block size-6 shrink-0"><Image src="/images/piece.png" alt="" width={28} height={28} className="size-full object-contain" /></span>
+            <span className="block size-6 shrink-0"><Image src={withBasePath("/images/piece.png")} alt="" width={28} height={28} className="size-full object-contain" /></span>
             {earned ? `${VIDEO_REWARD} gagnées` : `+${VIDEO_REWARD}`}
           </span>
         </div>

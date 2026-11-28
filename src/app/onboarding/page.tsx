@@ -8,6 +8,7 @@ import { TreatMascot } from "@/components/treat-mascot";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { PeriodDatePicker } from "@/components/period-date-picker";
+import { withBasePath } from "@/lib/assets";
 
 type Answers = {
   medical?: string;
@@ -238,7 +239,7 @@ export default function OnboardingPage() {
           <>
             <h1 className="mb-5 text-[25px] font-bold leading-tight tracking-[-.03em] text-[#393A37]">Ton espace est prêt ✨</h1>
             <div className="mb-5 grid grid-cols-2 gap-3">
-              <div className="mascot-float col-span-2 mx-auto rounded-[30px] bg-[#f1e2db] p-2"><Image src="/images/mascotte-expression-6.png" alt="La mascotte Treat célèbre ton arrivée" width={220} height={240} className="rounded-3xl" /></div>
+              <div className="mascot-float col-span-2 mx-auto rounded-[30px] bg-[#f1e2db] p-2"><Image src={withBasePath("/images/mascotte-expression-6.png")} alt="La mascotte Treat célèbre ton arrivée" width={220} height={240} className="rounded-3xl" /></div>
               {badges.map((badge) => <span key={badge} className="rounded-2xl border border-[#e8ddd4] bg-white px-3 py-3 text-center text-sm font-bold text-[#775C52]">✨ {badge}</span>)}
             </div>
             <p className="rounded-2xl bg-[#f4eee8] p-4 text-center text-base text-[#71625A]">On va avancer ensemble, un petit pas à la fois.</p>
