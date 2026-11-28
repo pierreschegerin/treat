@@ -14,15 +14,14 @@ import { withBasePath } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 const categories = [
-  { id: "tout", label: "Tout", icon: "✨" },
   { id: "mouvements", label: "Mouvements", icon: "🌿" },
+  { id: "produits", label: "Produits", icon: "🛍️" },
   { id: "actus", label: "Actus", icon: "📰" },
   { id: "comprendre", label: "Comprendre", icon: "💡" },
   { id: "droits", label: "Droits & Aides", icon: "🤝" },
 ] as const;
 
 const ARTICLE_REWARD = 10;
-const overview = [...videos.slice(0, 1), ...endoArticles.slice(0, 3), ...videos.slice(1), ...endoArticles.slice(3)];
 const badgeStyles = {
   actus: "bg-accent text-accent-foreground",
   comprendre: "bg-secondary text-secondary-foreground",
@@ -125,7 +124,7 @@ export default function EndometriosisHubPage() {
 
   return (
     <div className="px-3.5 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] min-[350px]:px-4 min-[380px]:px-5">
-      <header className="treat-hero flex flex-col gap-3 rounded-3xl p-5">
+      <header className="flex flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
           <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/75 text-primary">
             <HeartHandshake size={25} strokeWidth={2.4} />
@@ -136,19 +135,24 @@ export default function EndometriosisHubPage() {
       </header>
 
       <TreatTabs
-        defaultValue="tout"
+        defaultValue="mouvements"
         categories={categories}
         label="Catégories du hub Endométriose"
         className="mt-5"
-        columnsClassName="grid-cols-[minmax(2rem,.65fr)_minmax(4.7rem,1.15fr)_minmax(2.35rem,.75fr)_minmax(4.65rem,1.2fr)_minmax(3.1rem,1fr)] justify-start gap-0.5 overflow-x-auto p-1 min-[350px]:gap-1 min-[350px]:p-1.5"
+        columnsClassName="grid-cols-[minmax(4.7rem,1.15fr)_minmax(4rem,1fr)_minmax(2.35rem,.65fr)_minmax(4.65rem,1.2fr)_minmax(3.1rem,1fr)] justify-start gap-0.5 overflow-x-auto p-1 min-[350px]:gap-1 min-[350px]:p-1.5"
       >
         {(id) => {
-          const entries = id === "tout" ? overview
-            : id === "mouvements" ? videos
+          const entries = id === "mouvements" ? videos
+            : id === "produits" ? []
             : endoArticles.filter((article) => article.topic === id);
 
           return (
             <>
+              {id === "produits" && (
+                <p className="treat-card p-5 text-sm leading-relaxed text-[#685b53]">
+                  Aucun produit lié à l’endométriose n’est disponible pour le moment.
+                </p>
+              )}
               <ul className="treat-card-list flex flex-col gap-3">
                 {entries.map((entry) => {
                   if ("youtubeId" in entry) {
@@ -158,7 +162,7 @@ export default function EndometriosisHubPage() {
                   return <li key={actionId}><ArticleCard article={entry} actionId={actionId} read={Boolean(completed[actionId])} /></li>;
                 })}
               </ul>
-              {(id === "tout" || id === "mouvements") && (
+              {id === "mouvements" && (
                 <aside className="treat-card mt-5 flex items-start gap-3 border-[#ead4c7] bg-[#f6e8e1] p-4">
                   <Heart size={18} className="mt-0.5 shrink-0 text-[#94524d]" aria-hidden="true" />
                   <p className="text-sm leading-relaxed text-[#68554d]">Séances filmées par une kinésithérapeute. Tu peux adapter les mouvements ou simplement regarder. Arrête si une douleur apparaît ou augmente.</p>
