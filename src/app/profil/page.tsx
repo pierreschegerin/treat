@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, Heart, Settings2, ShieldCheck } from "lucide-react";
 import { MedicalReportModal } from "@/components/MedicalReportModal";
-import { ProfileAnalytics } from "@/components/profile-analytics";
 
 const items = [
-  { href: "/profil#historique", label: "Mon historique", emoji: "📈" },
+  { href: "/profil/historique", label: "Mon historique", emoji: "📈" },
   { href: "/programme", label: "Mon programme", emoji: "🌱" },
   { href: "/conseils", label: "Conseils & ressources", emoji: "🫶" },
   { href: "/connexion", label: "Me connecter", emoji: "🔐" },
@@ -35,10 +34,6 @@ export default function ProfilePage() {
           Modifier mes repères <Settings2 size={16} aria-hidden="true" />
         </Link>
       </section>
-
-      <div id="historique" className="scroll-mt-5">
-        <ProfileAnalytics />
-      </div>
 
       <section className="treat-card mt-5 p-4" aria-labelledby="medical-report-section-title">
         <div className="mb-3">
