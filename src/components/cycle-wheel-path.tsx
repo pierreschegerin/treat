@@ -1,24 +1,36 @@
 "use client";
 
-import { Check, Gift, Heart, Sparkles, Star } from "lucide-react";
+import Image from "next/image";
+import { Check, Star } from "lucide-react";
 import { MascotAvatar } from "@/components/mascot-avatar";
-import { getPhase, wellbeingChests, type CycleEntry } from "@/lib/cycle";
+import { withBasePath } from "@/lib/assets";
+import { getCheckinMood, getPhase, wellbeingChests, type CycleEntry } from "@/lib/cycle";
 
 type CycleWheelPathProps = {
   currentDay: number;
   selectedDay: number;
   entries: Record<number, CycleEntry>;
-  celebrating: boolean;
+  celebration: number;
   onSelectDay: (day: number) => void;
   onCheckin: () => void;
 };
 
-export function CycleWheelPath({ currentDay, selectedDay, entries, celebrating, onSelectDay, onCheckin }: CycleWheelPathProps) {
-  const activePhase = getPhase(currentDay);
-  const pain = entries[currentDay]?.pain ?? 0;
-  const expression = celebrating ? 2 : pain >= 7 ? 3 : activePhase.number === 3 ? 0 : activePhase.number === 4 ? 5 : 1;
+export function CycleWheelPath({ currentDay, selectedDay, entries, celebration, onSelectDay, onCheckin }: CycleWheelPathProps) {
+  const mood = getCheckinMood(entries[currentDay]);
 
   return <div className="cycle-wheel relative mx-auto aspect-square w-full max-w-md" aria-label="Parcours des 28 jours du cycle">
+    <style href="treat-cycle-mascot" precedence="default">{`
+      @keyframes mascot-breathe {
+        from { transform: scale(1); }
+        to { transform: scale(1.07); }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .cycle-wheel .mascot-breathe {
+          animation: mascot-breathe 2s ease-in-out infinite alternate;
+        }
+      }
+    `}</style>
     <svg className="absolute inset-0 size-full overflow-visible" viewBox="0 0 400 400" aria-hidden="true">
       <circle cx="200" cy="200" r="174" fill="none" stroke="#F0EAE2" strokeWidth="2" strokeDasharray="3 7" />
       <circle cx="200" cy="200" r="140" fill="none" stroke="#F3EEE7" strokeWidth="1" />
@@ -41,18 +53,17 @@ export function CycleWheelPath({ currentDay, selectedDay, entries, celebrating, 
         aria-current={today ? "date" : undefined}
         aria-pressed={selected}
         className={`cycle-node absolute z-10 grid place-items-center rounded-full border-2 border-b-4 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#765A55] focus-visible:ring-offset-2 ${today ? "cycle-node-today" : ""} ${selected ? "cycle-node-selected" : ""}`}
-        style={{ left: `${x}%`, top: `${y}%`, backgroundColor: checked || today ? phase.color : phase.pale, borderColor: checked || today ? phase.dark : `${phase.color}88`, color: checked || today ? "#fff" : phase.dark }}
+        style={{ left: `${x}%`, top: `${y}%`, backgroundColor: checked || today ? phase.color : phase.pale, borderColor: checked || today ? phase.dark : `${phase.color}88`, color: checked || today ? "#251a1a" : "#45362f" }}
       >
-        {chest ? <Gift size={today ? 19 : 16} strokeWidth={2.4} /> : checked ? <Star size={today ? 18 : 15} fill="currentColor" strokeWidth={1.5} /> : <span>{day}</span>}
+        {chest ? <Image src={withBasePath("/images/icon-gift.png")} width={today ? 19 : 16} height={today ? 19 : 16} alt="" /> : checked ? <Star size={today ? 18 : 15} fill="currentColor" strokeWidth={1.5} /> : <span>{day}</span>}
       </button>;
     })}
-    <div className="cycle-center absolute left-1/2 top-[calc(50%-1.5rem)] flex w-[78%] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
-      {celebrating && <div className="cycle-confetti pointer-events-none absolute inset-0" aria-hidden="true"><Heart className="left-1/4 top-0"/><Sparkles className="right-1/4 top-2"/><Heart className="bottom-10 left-0"/><Star className="bottom-9 right-0"/></div>}
-      <div className={`cycle-mascot grid h-[clamp(139px,45vw,192px)] place-items-center ${celebrating ? "cycle-mascot-celebrate" : ""}`}>
-        <MascotAvatar expression={expression} className="w-[clamp(116px,38vw,160px)] translate-y-2" />
+    <div className="cycle-center absolute inset-0 bottom-12 mx-auto flex w-[78%] flex-col items-center justify-center text-center">
+      <div className="grid h-[clamp(139px,45vw,192px)] place-items-center">
+        <MascotAvatar mood={mood} size="clamp(116px,38vw,160px)" className="mascot-breathe" celebration={celebration} eager />
       </div>
       <p className="mt-[-8px] text-[25px] font-extrabold tracking-[-.06em] text-[#49433F]">Jour {currentDay} <span className="text-[17px] font-semibold text-[#68645F]">/ 28</span></p>
-      <button type="button" onClick={onCheckin} className="treat-press mt-1 flex min-h-12 w-full max-w-[210px] max-[360px]:max-w-[156px] items-center justify-center gap-1 whitespace-nowrap rounded-2xl border-2 border-b-4 border-[#713c39] bg-[#94524d] px-2 py-1 text-[14px] font-extrabold leading-tight tracking-[-.045em] text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#765A55] focus-visible:ring-offset-2">
+      <button type="button" onClick={onCheckin} className="treat-primary mt-1 min-h-12 w-full max-w-[210px] px-2 leading-tight">
         <span className="inline-flex items-center gap-1 text-[14px] font-extrabold">{entries[currentDay] ? <><Check size={15} className="shrink-0" /> Modifier mon check-in</> : "Faire mon check-in"}</span>
       </button>
     </div>

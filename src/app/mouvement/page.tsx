@@ -1,16 +1,16 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, CirclePlay, Clock3, Heart, HeartHandshake } from "lucide-react";
-import { CoinBalance } from "@/components/coin-ui";
+import { ArrowUpRight, ChevronDown, CirclePlay, Clock3, HeartHandshake } from "lucide-react";
+import { CoinBalance, DouceurCoin, RewardBadge } from "@/components/coin-ui";
+import { MascotAvatar } from "@/components/mascot-avatar";
+import { useMascotCelebration } from "@/lib/use-mascot-celebration";
 import { TreatTabs } from "@/components/treat-tabs";
 import { Button } from "@/components/ui/button";
 import { videos, type MovementVideo } from "@/lib/mock-data";
 import { awardAction, awardVideo, completedActionsSnapshot, readCompletedActions, readWatchedVideos, subscribeToCoins, watchedVideosSnapshot, VIDEO_REWARD } from "@/lib/coins";
 import { endoArticles, type EndoArticle } from "@/lib/endo-articles";
-import { withBasePath } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 const categories = [
@@ -42,11 +42,11 @@ function VideoCard({ video, earned }: { video: MovementVideo; earned: boolean })
       >
         <span className="absolute inset-0 bg-black/10" />
         <span className="absolute inset-0 grid place-items-center">
-          <span className="grid size-12 place-items-center rounded-full bg-white/95 text-[#556A59] shadow-sm">
+          <span className="grid size-12 place-items-center rounded-full bg-card/95 text-[#556A59] shadow-sm">
             <CirclePlay size={25} />
           </span>
         </span>
-        <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#556A59]">
+        <span className="absolute bottom-3 left-3 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-[#556A59]">
           {video.category}
         </span>
       </div>
@@ -63,10 +63,7 @@ function VideoCard({ video, earned }: { video: MovementVideo; earned: boolean })
             <span aria-hidden="true">·</span>
             {video.creator}
           </p>
-          <span className={`flex shrink-0 items-center gap-1 rounded-full border py-1 pl-1 pr-2.5 text-xs font-extrabold ${earned ? "border-[#dce7d8] bg-[#eef5eb] text-[#586e5c]" : "border-[#e9d6aa] bg-[#fff5db] text-[#80531d]"}`} aria-label={earned ? `${VIDEO_REWARD} pièces déjà gagnées` : `Gagne ${VIDEO_REWARD} pièces en ouvrant cette vidéo`}>
-            <span className="block size-6 shrink-0"><Image src={withBasePath("/images/piece.png")} alt="" width={28} height={28} className="size-full object-contain" /></span>
-            {earned ? `${VIDEO_REWARD} gagnées` : `+${VIDEO_REWARD}`}
-          </span>
+          <RewardBadge amount={VIDEO_REWARD} earned={earned} />
         </div>
       </div>
     </Link>
@@ -83,7 +80,10 @@ function ArticleCard({ article, actionId, read }: { article: EndoArticle; action
         </span>
       </div>
       <h2 className="text-lg leading-snug font-extrabold tracking-tight text-[#45362f]">{article.title}</h2>
-      <p className="text-sm leading-relaxed text-[#685b53]">{article.summary}</p>
+      <div className="flex items-center gap-3">
+        <MascotAvatar mood="idea" size={42} plain decorative />
+        <p className="text-sm leading-relaxed text-[#685b53]">{article.summary}</p>
+      </div>
       <details className="group border-t border-border">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
           Lire l’article
@@ -109,16 +109,17 @@ function ArticleCard({ article, actionId, read }: { article: EndoArticle; action
         onClick={() => awardAction(actionId, ARTICLE_REWARD)}
         className={cn(
           "treat-press h-auto min-h-12 w-full rounded-2xl border-2 border-b-4 px-3 py-2 text-center font-extrabold whitespace-normal disabled:opacity-100 motion-reduce:transition-none",
-          read ? "border-[#dce7d8]" : "border-[#e6c7ba] bg-[#fff8f3] text-[#793e3a] hover:bg-accent hover:text-[#793e3a]",
+          read ? "border-[#dce7d8]" : "border-[#e6c7ba] bg-button-surface text-[#793e3a] hover:bg-button-surface-hover hover:text-[#793e3a]",
         )}
       >
-        <span aria-live="polite">{read ? "Lu ✓" : `Lu & compris (+${ARTICLE_REWARD} Douceur)`}</span>
+        <span aria-live="polite" className="inline-flex items-center gap-1">{read ? "Lu ✓" : <>Lu &amp; compris <DouceurCoin size={19} /> +{ARTICLE_REWARD}</>}</span>
       </Button>
     </article>
   );
 }
 
 export default function EndometriosisHubPage() {
+  const { celebration } = useMascotCelebration(true);
   const watched = readWatchedVideos(useSyncExternalStore(subscribeToCoins, watchedVideosSnapshot, () => null));
   const completed = readCompletedActions(useSyncExternalStore(subscribeToCoins, completedActionsSnapshot, () => null));
 
@@ -126,9 +127,11 @@ export default function EndometriosisHubPage() {
     <div className="px-3.5 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] min-[350px]:px-4 min-[380px]:px-5">
       <header className="flex flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
-          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/75 text-primary">
-            <HeartHandshake size={25} strokeWidth={2.4} />
-          </span>
+          <div className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-[#824b42]" aria-hidden="true">
+            {celebration
+              ? <MascotAvatar size={44} celebration={celebration} plain decorative eager />
+              : <HeartHandshake size={24} />}
+          </div>
           <CoinBalance />
         </div>
         <h1 className="treat-heading leading-tight">Comprendre &amp; Vivre avec l&apos;Endo</h1>
@@ -164,7 +167,7 @@ export default function EndometriosisHubPage() {
               </ul>
               {id === "mouvements" && (
                 <aside className="treat-card mt-5 flex items-start gap-3 border-[#ead4c7] bg-[#f6e8e1] p-4">
-                  <Heart size={18} className="mt-0.5 shrink-0 text-[#94524d]" aria-hidden="true" />
+                  <MascotAvatar mood="idea" size={46} plain decorative />
                   <p className="text-sm leading-relaxed text-[#68554d]">Séances filmées par une kinésithérapeute. Tu peux adapter les mouvements ou simplement regarder. Arrête si une douleur apparaît ou augmente.</p>
                 </aside>
               )}

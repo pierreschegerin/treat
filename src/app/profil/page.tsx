@@ -21,7 +21,7 @@ export default function ProfilePage() {
         className="treat-hero border-[#d6dfcb] bg-[radial-gradient(ellipse_at_62%_15%,#fff7e5_0%,#eaf1e3_70%,#dce8d6_100%)] p-4"
       >
         <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/75 text-3xl">🌷</span>
+          <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-card/75 text-3xl">🌷</span>
           <div className="min-w-0">
             <h2 id="profile-name" className="text-xl font-extrabold leading-tight text-[#3f563e]">Camille</h2>
             <p className="mt-1 text-sm leading-snug text-[#4e624b]">Je prends soin de moi, à ma façon.</p>
@@ -29,7 +29,7 @@ export default function ProfilePage() {
         </div>
         <Link
           href="/profil/infos"
-          className="treat-press mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/80 bg-white/65 px-3 text-sm font-bold text-[#3f563e] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#765A55]"
+          className="treat-press mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-white/80 bg-card/65 px-3 text-sm font-bold text-[#3f563e] transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#765A55]"
         >
           Modifier mes repères <Settings2 size={16} aria-hidden="true" />
         </Link>

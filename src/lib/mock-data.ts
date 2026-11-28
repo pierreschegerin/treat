@@ -17,9 +17,20 @@ export const journalEntries = [
   { day: "Mercredi", date: "26 nov.", pain: 3, mood: "Plutôt sereine", note: "Petite marche qui m'a fait du bien." },
 ];
 
-export type Recipe = { id: string; title: string; time: string; tag: string; image: string; description: string; ingredients: string[]; steps: string[] };
+export type Recipe = { id: string; title: string; time: string; tag: string; image: string; photo?: string; description: string; ingredients: string[]; steps: string[] };
 
 export const recipes: Recipe[] = [
+  {
+    id: "sesame",
+    title: "Bowl arc-en-ciel au sésame",
+    time: "20 min",
+    tag: "Sans lactose",
+    image: "🥗",
+    photo: "/images/bowl-sesame.webp",
+    description: "Un bol coloré de riz, de saumon et de légumes, avec une sauce au sésame.",
+    ingredients: ["Riz", "Saumon", "Carottes râpées", "Chou rouge", "Edamame", "Avocat", "Sésame", "Jus de citron"],
+    steps: ["Fais cuire le riz et les edamame selon les indications des emballages.", "Fais cuire le saumon à la poêle. Coupe l’avocat et le chou.", "Dispose le tout dans un bol, puis ajoute les graines de sésame et le jus de citron."],
+  },
   { id: "bowl", title: "Bowl réconfortant", time: "20 min", tag: "Énergie douce", image: "🥑", description: "Un bol coloré et nourrissant, à adapter à tes envies et à ce que tu as sous la main.", ingredients: ["1 patate douce", "Pois chiches rôtis", "Avocat", "Une poignée de jeunes pousses", "Sauce tahini-citron"], steps: ["Coupe et fais rôtir la patate douce 20 minutes.", "Réchauffe les pois chiches avec un filet d'huile d'olive.", "Assemble le tout avec l'avocat et la sauce."] },
   { id: "soupe", title: "Soupe veloutée du soir", time: "30 min", tag: "Tout doux", image: "🥣", description: "Une soupe simple pour les soirs où l'énergie manque. Le plaisir et la praticité comptent aussi.", ingredients: ["1 courge butternut", "1 carotte", "500 ml de bouillon", "Un peu de crème"], steps: ["Épluche et coupe les légumes en morceaux.", "Fais-les cuire dans le bouillon 25 minutes.", "Mixe et ajoute un peu de crème selon ton goût."] },
   { id: "porridge", title: "Porridge pomme-cannelle", time: "10 min", tag: "Petit-déjeuner", image: "🍎", description: "Un petit-déjeuner chaud et réconfortant, prêt en quelques minutes.", ingredients: ["50 g de flocons d'avoine", "200 ml de lait au choix", "1 pomme", "Cannelle", "Une cuillère de purée d'amande"], steps: ["Fais chauffer l'avoine avec le lait.", "Ajoute la pomme en morceaux et la cannelle.", "Sers avec une cuillère de purée d'amande."] },

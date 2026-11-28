@@ -17,11 +17,12 @@ export function completedActionsSnapshot() {
 
 export function awardAction(id: string, amount: number) {
   const completed = readCompletedActions(completedActionsSnapshot());
-  if (completed[id]) return;
+  if (Object.hasOwn(completed, id)) return false;
   try {
     window.localStorage.setItem(COMPLETED_ACTIONS_KEY, JSON.stringify({ ...completed, [id]: amount }));
     window.dispatchEvent(new Event("treat-coins-change"));
-  } catch { /* The page remains usable without storage. */ }
+    return true;
+  } catch { return false; }
 }
 
 export function readWatchedVideos(stored: string | null): string[] {

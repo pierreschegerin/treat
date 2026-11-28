@@ -213,14 +213,14 @@ function symptomBreakdown(days: AnalyticsDay[]) {
 
 function PeriodSelector({ period, onChange }: { period: Period; onChange: (period: Period) => void }) {
   return (
-    <div className="grid grid-cols-3 gap-1 rounded-2xl border-2 border-b-4 border-[#e7dbce] bg-[#f1e9e1] p-1.5" role="group" aria-label="Période des analyses">
+    <div className="grid grid-cols-3 gap-1 rounded-2xl border-2 border-b-4 border-[#e7dbce] bg-button-surface p-1.5" role="group" aria-label="Période des analyses">
       {periodOptions.map(({ days, label }) => (
         <button
           key={days}
           type="button"
           aria-pressed={period === days}
           onClick={() => onChange(days)}
-          className={`treat-press min-h-10 rounded-xl border-2 border-b-4 px-1 text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#89574c] ${period === days ? "border-[#d7ad9d] bg-white text-[#7e4e43]" : "border-transparent text-[#6c625b] hover:bg-white/60"}`}
+          className={`treat-press min-h-10 rounded-xl border-2 border-b-4 px-1 text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#89574c] ${period === days ? "border-[#d7ad9d] bg-button-surface text-[#7e4e43]" : "border-transparent text-[#6c625b] hover:bg-card/60"}`}
         >
           {label}
         </button>
@@ -319,7 +319,7 @@ function TrendChart({ days, period }: { days: AnalyticsDay[]; period: Period }) 
         className="mt-1 h-7 w-full accent-[#89574c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#89574c]"
       />
 
-      <div aria-live="polite" className="rounded-2xl border border-[#eadfd5] bg-[#fff9f3] p-3">
+      <div aria-live="polite" className="rounded-2xl border border-[#eadfd5] bg-card p-3">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           <p className="text-sm font-extrabold capitalize text-[#4f423a]">{formatDate(selectedDay.date)}</p>
           <span className={`rounded-full px-2 py-1 text-[11px] font-bold ${selectedDay.isLocal ? "bg-[#e8f0e5] text-[#4e684c]" : "bg-[#f4ece4] text-[#75675e]"}`}>
@@ -430,7 +430,7 @@ export function ProfileAnalytics() {
   return (
     <section className="mt-5" aria-labelledby="profile-analytics-title">
       <header className="mb-3 flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#f3e7df] text-[#89574c]"><Activity size={21} aria-hidden="true" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-button-surface text-[#89574c]"><Activity size={21} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h2 id="profile-analytics-title" className="text-xl font-extrabold leading-tight tracking-tight text-[#45362f]">Mon Historique & Analyses</h2>
           <p className="mt-1 text-sm leading-snug text-[#6b5d55]">Des repères pour mieux raconter ton vécu.</p>
@@ -439,7 +439,7 @@ export function ProfileAnalytics() {
 
       <PeriodSelector period={period} onChange={changePeriod} />
       {!mounted ? (
-        <div className="mt-3 rounded-3xl border-2 border-[#e8dacd] bg-white p-5 text-sm text-[#71665e]" aria-busy="true">Préparation de tes repères…</div>
+        <div className="mt-3 rounded-3xl border-2 border-[#e8dacd] bg-card p-5 text-sm text-[#71665e]" aria-busy="true">Préparation de tes repères…</div>
       ) : (
         <div key={period} className="treat-enter mt-3 space-y-3">
           <TrendChart days={days} period={period} />

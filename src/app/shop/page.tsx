@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
-import { CoinBalance } from "@/components/coin-ui";
+import { CoinBalance, DouceurCoin } from "@/components/coin-ui";
 import { MascotAccessory, MascotPet } from "@/components/mascot-artwork";
+import { useMascotCelebration } from "@/lib/use-mascot-celebration";
 import { MascotAvatar } from "@/components/mascot-avatar";
 import { TreatTabs } from "@/components/treat-tabs";
 import { ACCESSORY_LIMIT, isItemEquipped, useMascot, type LegacyAccessoryId } from "@/lib/mascot-store";
@@ -56,7 +57,7 @@ function ShopCard({ item, owned, equipped, points, onApply }: {
         <span className="text-sm font-extrabold text-[#795121]">
           {equipped && removable ? (
           <span className="inline-flex items-center gap-1 text-[#385b3a]"><Check size={15} aria-hidden="true"/> Équipé</span>
-        ) : item.price === 0 ? "Inclus" : owned ? "Débloqué" : `${item.price} pts`}
+        ) : item.price === 0 ? "Inclus" : owned ? "Débloqué" : <span className="inline-flex items-center gap-1"><DouceurCoin size={22} />{item.price} pts</span>}
         </span>
         {equipped && !removable ? (
           <span className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#e7f0e2] px-3 text-sm font-extrabold text-[#385b3a]">
@@ -77,9 +78,11 @@ function ShopCard({ item, owned, equipped, points, onApply }: {
 export default function ShopPage() {
   const mascot = useMascot();
   const [message, setMessage] = useState("");
+  const { celebration, celebrate } = useMascotCelebration(true);
 
   function apply(id: ShopItem["id"] | LegacyAccessoryId, name: string, owned: boolean) {
     const result = mascot.applyItem(id, !owned);
+    if (!owned && (result === "purchased" || result === "equipped")) celebrate();
     switch (result) {
       case "full": setMessage("Retire un accessoire pour en équiper un autre."); break;
       case "error": setMessage("Impossible de mettre la boutique à jour. Réessaie dans un instant."); break;
@@ -93,12 +96,12 @@ export default function ShopPage() {
     <div className="px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] min-[380px]:px-5">
       <header className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold tracking-tight text-[#45362f]">Boutique</h1>
-        <CoinBalance/>
+        <CoinBalance />
       </header>
 
       <section aria-labelledby="shop-mascot" className="relative isolate overflow-hidden rounded-[28px] border-2 border-b-4 border-[#e7cfc0] bg-[radial-gradient(ellipse_at_55%_32%,#fff7e5_0%,#f8e5dc_67%,#efdadb_100%)] px-3 pt-1 pb-4 text-center">
         <div className="pointer-events-none absolute inset-x-[13%] top-4 aspect-square rounded-full border border-white/70" aria-hidden="true"/>
-        <div className="relative flex justify-center"><MascotAvatar className="w-[clamp(190px,66vw,248px)]"/></div>
+        <div className="relative flex justify-center"><MascotAvatar size="clamp(190px,66vw,248px)" showDecorations celebration={celebration} eager /></div>
         <h2 id="shop-mascot" className="relative text-xl font-extrabold text-[#45362f]">Compagnon Treat</h2>
         {mascot.equippedDance && (
           <p className="relative mt-1 text-xs leading-snug font-bold text-[#654940]">
@@ -113,7 +116,7 @@ export default function ShopPage() {
         {(id) => (
           <div>
             {id === "accessory" && (
-              <div className="mb-3 rounded-xl bg-[#f0e7de] px-3 py-2 text-sm text-[#65534b]">
+              <div className="mb-3 rounded-xl bg-button-surface px-3 py-2 text-sm text-[#65534b]">
                 <p className="font-extrabold">{mascot.equippedAccessories.length} / {ACCESSORY_LIMIT} accessoires équipés</p>
                 {mascot.equippedAccessories.length >= ACCESSORY_LIMIT && <p className="mt-1 text-xs">Retire un accessoire pour en équiper un autre.</p>}
                 {mascot.equippedAccessories.flatMap((accessory) => {

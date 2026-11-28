@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Heart } from "lucide-react";
 import { Topbar } from "@/components/topbar";
+import { MovementCompletion } from "@/components/movement-completion";
 import { PageHeading } from "@/components/page-heading";
 import { videos } from "@/lib/mock-data";
 
@@ -33,7 +34,7 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
         description={video.description}
       />
       <div className="mx-5 space-y-4">
-        <div className="rounded-3xl bg-white p-4">
+        <div className="rounded-3xl bg-card p-4">
           <h2 className="mb-3 text-sm font-bold text-[#4B4944]">Avant de commencer</h2>
           <ul className="space-y-2 text-xs font-semibold leading-relaxed text-[#67645F]">
             <li className="flex gap-2"><Check size={14} className="mt-0.5 shrink-0 text-[#5E675A]" aria-hidden="true" />{video.preparation}</li>
@@ -42,6 +43,7 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
           </ul>
           {video.note && <p className="mt-4 rounded-xl bg-[#f3e7e2] px-3 py-2 text-xs font-semibold leading-relaxed text-[#775F57]">{video.note}</p>}
         </div>
+        <MovementCompletion videoId={id} />
         <a
           href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
           target="_blank"

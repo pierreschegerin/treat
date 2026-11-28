@@ -1,14 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import Image from "next/image";
-import { TreatMascot } from "@/components/treat-mascot";
-import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
+import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react";
+import { MascotAvatar } from "@/components/mascot-avatar";
+import type { MascotMood } from "@/lib/mascot-moods";
 import { PeriodDatePicker } from "@/components/period-date-picker";
-import { withBasePath } from "@/lib/assets";
+import { TreatWaves } from "@/components/treat-waves";
+import { Slider } from "@/components/ui/slider";
 
 type Answers = {
   medical?: string;
@@ -18,240 +17,228 @@ type Answers = {
   symptoms?: string[];
   lifestyle?: string;
   lastPeriod?: string | "skip";
+  cycleLength?: number;
   pain?: string;
   food?: string;
+  allergens?: string[];
+  household?: string;
 };
-type TapTarget = HTMLButtonElement;
 
 const ageOptions = ["< 18 ans", "18–24 ans", "25–34 ans", "35–44 ans", "45+ ans"];
 const goalOptions = ["🧘‍♀️|Soulager mes douleurs", "📅|Suivre mon cycle et mes symptômes", "🥗|Adapter mon alimentation", "🧠|Apaiser mon mental"];
-const symptomOptions = ["🌸|Douleurs menstruelles", "🍽️|Troubles digestifs", "🧠|Difficultés de concentration", "⚖️|Prise de poids", "🌧️|SPM", "✨|Autre symptôme"];
+const symptomOptions = ["🌸|Douleurs menstruelles", "🍽️|Troubles digestifs", "🧠|Difficultés de concentration", "⚖️|Prise de poids", "🌧️|SPM", "💭|Ballonnements", "💤|Fatigue", "🌙|Sommeil", "✨|Autre symptôme"];
 const lifestyleOptions = ["🌿|Plutôt calme", "🚶|Actif au quotidien", "🏃|Sportif / très actif"];
 const medicalOptions = ["🩺|Diagnostiquée|J'ai un diagnostic posé par un médecin", "🔍|En cours de diagnostic|Je fais des examens / j'attends un avis", "💭|Suspicion / douleurs inexpliquées|J'ai des symptômes mais pas encore de diagnostic", "🌱|Je me renseigne simplement|Pour moi ou une proche"];
 const painOptions = ["🌿|Légères / gérables|Gêne ponctuelle", "🌤️|Modérées|Fatigantes, mais je gère", "🌧️|Intenses|Elles bloquent souvent mes journées", "⚡|Imprévisibles|Ça varie énormément selon les jours"];
 const foodOptions = ["🍽️|Aucune restriction", "🥦|Anti-inflammatoire|J'essaie déjà de limiter certains aliments", "🌱|Végétarien / végétalien", "🚫|Intolérances spécifiques|Gluten, lactose, FODMAP…"];
-const prompts = [
-  "Où en es-tu dans ton parcours ?",
-  "Faisons connaissance !",
-  "Qu’est-ce qui te ferait du bien ?",
-  "On prend en compte ce que tu ressens.",
-  "À quoi ressemble ton quotidien ?",
-  "On repère aussi ton cycle, à ton rythme.",
-  "Quel impact ont les douleurs ?",
-  "Quelles sont tes préférences ?",
-  "Merci ! Ton espace Treat est prêt.",
+const allergyOptions = ["Lactose", "Gluten", "Fruits à coque", "Œufs", "Aucune"];
+const steps: { title: string; detail?: string; mood: MascotMood; field?: keyof Answers; options?: string[] }[] = [
+  { title: "Où en es-tu dans ton parcours médical ?", mood: "idea", field: "medical", options: medicalOptions },
+  { title: "Faisons connaissance", mood: "happy", field: "age" },
+  { title: "Quels symptômes te gênent le plus ?", detail: "Tu peux en choisir plusieurs.", mood: "pain", field: "symptoms", options: symptomOptions },
+  { title: "Qu’aimerais-tu faire avec Treat ?", detail: "Choisis jusqu’à trois objectifs.", mood: "celebrate", field: "goals", options: goalOptions },
+  { title: "À quoi ressemble ton quotidien ?", mood: "idea", field: "lifestyle", options: lifestyleOptions },
+  { title: "Quand ont commencé tes dernières règles ?", detail: "Renseigne le premier jour si tu le connais.", mood: "zen", field: "lastPeriod" },
+  { title: "Comment décrirais-tu tes douleurs ?", mood: "cozy", field: "pain", options: painOptions },
+  { title: "Comment manges-tu au quotidien ?", detail: "Pour te proposer des recettes qui te ressemblent.", mood: "cozy", field: "food", options: foodOptions },
+  { title: "Ton espace est prêt", mood: "love" },
 ];
 
-function Choice({ text, selected, onClick, multi = false }: { text: string; selected: boolean; onClick: () => void; multi?: boolean }) {
+const draftKey = "treat-onboarding-draft-v1";
+type Draft = { step: number; answers: Answers };
+
+function getDraft(): Draft {
+  try {
+    const saved = JSON.parse(localStorage.getItem(draftKey) ?? "null") as Draft | null;
+    if (saved && Number.isInteger(saved.step) && steps[saved.step] && saved.answers) return saved;
+  } catch { /* Storage may be unavailable. */ }
+  return { step: 0, answers: {} };
+}
+
+function Choice({ text, selected, onClick, compact = false }: {
+  text: string;
+  selected: boolean;
+  onClick: () => void;
+  compact?: boolean;
+}) {
   const [emoji, label, detail] = text.split("|");
-  const lastTouch = useRef<{ target: TapTarget; at: number } | null>(null);
-
-  function handlePointerDown(event: React.PointerEvent<TapTarget>) {
-    if (event.pointerType === "touch") event.currentTarget.setAttribute("data-tap-pressed", "true");
-  }
-  function handlePointerUp(event: React.PointerEvent<TapTarget>) {
-    if (event.pointerType !== "touch") return;
-    const target = event.currentTarget;
-    lastTouch.current = { target, at: Date.now() };
-    onClick();
-    window.setTimeout(() => target.removeAttribute("data-tap-pressed"), 150);
-  }
-  function handleClick(event: React.MouseEvent<TapTarget>) {
-    const touch = lastTouch.current;
-    if (touch?.target === event.currentTarget && Date.now() - touch.at < 800) {
-      lastTouch.current = null;
-      return;
-    }
-    onClick();
-  }
-
   return (
-    <button
-      type="button"
-      data-tap-animated="true"
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={(event) => event.currentTarget.removeAttribute("data-tap-pressed")}
-      onClick={handleClick}
-      aria-pressed={selected}
-      className={`flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-4 text-left text-base font-semibold shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:shadow-none ${selected ? "border-[#ae7b6d] border-b-[#8d5c50] bg-[#f6e8e2] text-[#775349]" : "border-[#ece3da] border-b-[#ded3c8] bg-white text-[#514C46] hover:bg-[#fffaf7]"}`}
-    >
-      <span className="text-3xl">{emoji}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-base font-bold leading-snug">{label}</span>
-        {detail && <span className="mt-1 block text-sm font-semibold leading-snug text-[#6B635D]">{detail}</span>}
+    <button type="button" aria-pressed={selected} onClick={onClick} className={compact
+      ? "treat-choice min-h-11 px-3 py-1.5 text-sm font-bold"
+      : "treat-choice flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left"}>
+      {!compact && <span className="grid size-9 shrink-0 place-items-center onboarding-choice-icon rounded-full text-lg" aria-hidden="true">{emoji}</span>}
+      <span className={compact ? undefined : "min-w-0 flex-1"}>
+        <span className="block font-bold leading-snug">{label}</span>
+        {detail && !compact && <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{detail}</span>}
       </span>
-      {selected && <span className="grid size-6 place-items-center rounded-full bg-[#a36f61] text-white"><Check size={14} /></span>}
-      {multi && !selected && <span className="size-5 rounded-md border-2 border-[#ded6ce]" />}
+      {!compact && <span className="onboarding-choice-indicator grid size-5 shrink-0 place-items-center rounded-full border-2" aria-hidden="true">{selected && <Check size={13}/>}</span>}
     </button>
   );
 }
 
+const subscribeToHydration = () => () => {};
+
 export default function OnboardingPage() {
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  return <Onboarding key={String(hydrated)} initialDraft={hydrated ? getDraft() : { step: 0, answers: {} }} />;
+}
+
+function Onboarding({ initialDraft }: { initialDraft: Draft }) {
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [weightSkipped, setWeightSkipped] = useState(false);
-  const options = useMemo(() => {
-    if (step === 0) return medicalOptions;
-    if (step === 2) return goalOptions;
-    if (step === 3) return symptomOptions;
-    if (step === 4) return lifestyleOptions;
-    if (step === 6) return painOptions;
-    if (step === 7) return foodOptions;
-    return [];
-  }, [step]);
-  const canContinue = step === 0 ? !!answers.medical
-    : step === 1 ? !!answers.age
-      : step === 2 ? !!answers.goals?.length
-        : step === 3 ? !!answers.symptoms?.length
-          : step === 4 ? !!answers.lifestyle
-            : step === 5 ? !!answers.lastPeriod
-              : step === 6 ? !!answers.pain
-                : step === 7 ? !!answers.food
-                  : true;
+  const [{ step, answers }, setDraft] = useState(initialDraft);
+  const [error, setError] = useState("");
+  const { title, detail, mood, field, options } = steps[step];
+  const done = step === steps.length - 1;
+  const selected = field ? answers[field] : undefined;
+  const multiple = field === "symptoms" || field === "goals";
+  const weightSkipped = answers.weight === "skip";
+  const cycleLength = answers.cycleLength ?? 28;
+  const canContinue = done || (Array.isArray(selected) ? selected.length > 0 : Boolean(selected));
+
+  function saveDraft(next: Draft) {
+    setDraft(next);
+    try { localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Final submission reports storage errors. */ }
+  }
 
   function update<K extends keyof Answers>(key: K, value: Answers[K]) {
-    setAnswers((current) => ({ ...current, [key]: value }));
-  }
-  function toggleGoal(option: string) {
-    setAnswers((current) => {
-      const goals = current.goals ?? [];
-      return { ...current, goals: goals.includes(option) ? goals.filter((item) => item !== option) : goals.length < 3 ? [...goals, option] : goals };
-    });
-  }
-  function toggleSymptom(option: string) {
-    setAnswers((current) => {
-      const symptoms = current.symptoms ?? [];
-      return { ...current, symptoms: symptoms.includes(option) ? symptoms.filter((item) => item !== option) : [...symptoms, option] };
-    });
-  }
-  function next() {
-    if (step < 8) {
-      setStep((current) => current + 1);
-      return;
-    }
-    localStorage.setItem("treat-onboarding", JSON.stringify({ ...answers, completedAt: new Date().toISOString() }));
-    router.push("/");
-  }
-  function tapHandlers(action: () => void) {
-    return {
-      "data-tap-animated": true,
-      onPointerDown: (event: React.PointerEvent<TapTarget>) => {
-        if (event.pointerType === "touch") event.currentTarget.setAttribute("data-tap-pressed", "true");
-      },
-      onPointerUp: (event: React.PointerEvent<TapTarget>) => {
-        if (event.pointerType !== "touch") return;
-        const target = event.currentTarget;
-        target.dataset.tapActivatedAt = String(Date.now());
-        action();
-        window.setTimeout(() => target.removeAttribute("data-tap-pressed"), 150);
-      },
-      onPointerCancel: (event: React.PointerEvent<TapTarget>) => event.currentTarget.removeAttribute("data-tap-pressed"),
-      onClick: (event: React.MouseEvent<TapTarget>) => {
-        const lastTouchAt = Number(event.currentTarget.dataset.tapActivatedAt);
-        if (lastTouchAt && Date.now() - lastTouchAt < 800) {
-          delete event.currentTarget.dataset.tapActivatedAt;
-          return;
-        }
-        action();
-      },
-    };
+    saveDraft({ step, answers: { ...answers, [key]: value } });
   }
 
   function choose(option: string) {
-    if (step === 0) update("medical", option);
-    else if (step === 2) toggleGoal(option);
-    else if (step === 3) toggleSymptom(option);
-    else if (step === 4) update("lifestyle", option);
-    else if (step === 6) update("pain", option);
-    else if (step === 7) update("food", option);
+    if (!field) return;
+    if (!multiple) {
+      update(field, option);
+      return;
+    }
+    const current = answers[field] ?? [];
+    if (current.includes(option)) update(field, current.filter((value) => value !== option));
+    else if (field !== "goals" || current.length < 3) update(field, [...current, option]);
   }
-  function isSelected(option: string) {
-    if (step === 0) return answers.medical === option;
-    if (step === 2) return answers.goals?.includes(option) ?? false;
-    if (step === 3) return answers.symptoms?.includes(option) ?? false;
-    if (step === 4) return answers.lifestyle === option;
-    if (step === 6) return answers.pain === option;
-    if (step === 7) return answers.food === option;
-    return false;
+
+  function toggleAllergen(option: string) {
+    const current = answers.allergens ?? [];
+    const next = current.includes(option) ? current.filter((value) => value !== option)
+      : option === "Aucune" ? [option] : [...current.filter((value) => value !== "Aucune"), option];
+    update("allergens", next);
   }
-  const goBack = () => step ? setStep(step - 1) : router.push("/welcome");
-  const badges = [answers.goals?.some((item) => item.includes("douleurs")) ? "Kiné douce" : "Suivi de cycle", answers.goals?.some((item) => item.includes("alimentation")) ? "Recettes adaptées" : "Journal de symptômes", answers.goals?.some((item) => item.includes("mental")) ? "Soutien émotionnel" : "À ton rythme"];
+
+  function next() {
+    const completedAnswers = field === "lastPeriod" && answers.lastPeriod !== "skip"
+      ? { ...answers, cycleLength } : answers;
+    if (!done) {
+      saveDraft({ step: step + 1, answers: completedAnswers });
+      window.scrollTo(0, 0);
+      return;
+    }
+    try {
+      localStorage.setItem("treat-onboarding", JSON.stringify({ ...completedAnswers, completedAt: new Date().toISOString() }));
+      localStorage.removeItem(draftKey);
+    } catch {
+      setError("Les réponses n’ont pas pu être enregistrées sur cet appareil.");
+      return;
+    }
+    router.push("/");
+  }
+
+  function goBack() {
+    if (step === 0) router.push("/welcome");
+    else {
+      saveDraft({ step: step - 1, answers });
+      window.scrollTo(0, 0);
+    }
+  }
 
   return (
-    <main className="flex min-h-[100dvh] flex-col px-5 pt-[calc(env(safe-area-inset-top)+.75rem)]">
-      <header className="mb-5 flex items-center gap-3">
-        <button type="button" {...tapHandlers(goBack)} aria-label="Retour" className="grid size-10 place-items-center rounded-full bg-white text-[#6A635C]"><ArrowLeft size={19} /></button>
-        <div className="flex flex-1 gap-1.5" aria-label={`Étape ${step + 1} sur 9`}>
-          {Array.from({ length: 9 }, (_, index) => <div key={index} className={`h-2 flex-1 overflow-hidden rounded-full ${index <= step ? "bg-[#a36f61]" : "bg-[#e9e2da]"}`}><div className={`h-full rounded-full transition-all duration-500 ${index < step ? "w-full bg-[#a36f61]" : index === step ? "w-1/2 bg-[#c48e7d]" : "w-0"}`} /></div>)}
+    <div className="onboarding-form relative isolate flex min-h-dvh flex-col overflow-hidden px-5 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <TreatWaves className="opacity-55" />
+      <header className="flex items-start gap-3">
+        <button type="button" onClick={goBack} aria-label="Retour" className="treat-choice grid size-11 shrink-0 place-items-center text-primary"><ArrowLeft size={18} /></button>
+        <div className="mr-11 flex flex-1 flex-col items-center gap-1.5 pt-2">
+          <progress aria-label="Progression du questionnaire" max={steps.length} value={step + 1}
+            className="onboarding-progress h-2 w-full overflow-hidden rounded-full" />
+          <span className="text-xs font-bold text-muted-foreground">{step + 1} / {steps.length}</span>
         </div>
-        <span className="text-sm font-semibold text-[#825C51]">{step + 1}/9</span>
       </header>
 
-      <div key={step} className="step-enter flex-1 pb-5">
-        <div className="mb-4 flex items-center gap-3"><TreatMascot expression={step} size={104} /><div className="relative rounded-[24px] bg-white px-4 py-3.5 text-lg font-bold leading-snug text-[#554A43] shadow-md">{prompts[step]}</div></div>
+      <div key={step} className={`flex flex-1 flex-col gap-5 pb-8 ${done ? "justify-center" : ""}`}>
+        <div className="flex flex-col items-center gap-2 text-center">
+          {!done && <MascotAvatar mood={mood} plain decorative className="w-28" />}
+          <h1 className="max-w-[24ch] text-xl leading-[26px] font-bold">{title}</h1>
+          {detail && <p className="text-sm font-medium text-coral-ink">{detail}</p>}
+        </div>
 
-        {step < 8 ? (
-          <>
-            <h1 className="mb-5 text-[27px] font-bold leading-tight tracking-[-.03em] text-[#393A37]">
-              {[
-                "Où en es-tu dans ton parcours médical ?",
-                "Quel est ton profil ?",
-                "Quel est ton objectif principal avec Treat ?",
-                "Quels symptômes te gênent le plus ?",
-                "À quoi ressemble ton quotidien ?",
-                "Quand ont commencé tes dernières règles ?",
-                "Comment décrirais-tu tes douleurs actuellement ?",
-                "As-tu un régime ou des habitudes alimentaires particulières ?",
-              ][step]}
-            </h1>
+        {options && <div role="group" aria-label={title} className={field === "symptoms" ? "flex flex-wrap gap-2" : "grid gap-2"}>
+          {options.map((option) => (
+            <Choice key={option} text={option} compact={field === "symptoms"}
+              selected={Array.isArray(selected) ? selected.includes(option) : selected === option}
+              onClick={() => choose(option)} />
+          ))}
+        </div>}
 
-            {step === 1 ? (
-              <div className="space-y-5">
-                <div>
-                  <p className="mb-3 text-lg font-bold text-[#5E554E]">Ton âge</p>
-                  <div className="flex flex-wrap gap-2">{ageOptions.map((age) => <button type="button" key={age} {...tapHandlers(() => update("age", age))} aria-pressed={answers.age === age} className={`rounded-full border-2 border-b-4 px-4 py-3 text-base font-bold transition-colors duration-150 ${answers.age === age ? "border-[#ae7b6d] border-b-[#8d5c50] bg-[#f6e8e2] text-[#775349]" : "border-[#ece3da] border-b-[#ded3c8] bg-white text-[#6B645C]"}`}>{age}</button>)}</div>
-                </div>
-                <div>
-                  <div className="mb-3 flex justify-between text-lg font-bold text-[#6B645C]"><span>Ton poids (facultatif)</span><span>{weightSkipped ? "Non renseigné" : `${answers.weight ?? 65} kg`}</span></div>
-                  <Slider value={typeof answers.weight === "number" ? answers.weight : 65} onValueChange={(value) => { setWeightSkipped(false); update("weight", typeof value === "number" ? value : value[0] ?? 65); }} min={40} max={120} step={1} aria-label="Ton poids en kilogrammes" />
-                  <div className="mt-2 flex justify-between text-base font-semibold text-[#6A645E]"><span>40 kg</span><span>120 kg</span></div>
-                  <button type="button" {...tapHandlers(() => { setWeightSkipped(!weightSkipped); update("weight", weightSkipped ? 65 : "skip"); })} aria-pressed={weightSkipped} className={`mt-4 rounded-full px-4 py-3 text-base font-bold transition-transform active:scale-[.98] ${weightSkipped ? "bg-[#f6e8e2] text-[#87594E]" : "bg-white text-[#6A645D]"}`}>○ Préfère ne pas renseigner</button>
-                </div>
-              </div>
-            ) : step === 5 ? (
-              <div className="space-y-4">
-                <p className="text-base leading-relaxed text-[#6A635C]">Indique le premier jour de tes dernières règles, si tu le connais.</p>
-                <PeriodDatePicker value={answers.lastPeriod === "skip" ? undefined : answers.lastPeriod} onChange={(date) => update("lastPeriod", date)} />
-                <button type="button" {...tapHandlers(() => update("lastPeriod", "skip"))} aria-pressed={answers.lastPeriod === "skip"} className={`rounded-full px-4 py-3 text-base font-bold transition-colors ${answers.lastPeriod === "skip" ? "bg-[#f6e8e2] text-[#87594E]" : "bg-white text-[#6A645D]"}`}>Je ne sais pas / préfère ne pas répondre</button>
-              </div>
-            ) : (
-              <div>
-                {step === 3 && <p className="mb-3 text-base text-[#6B635D]">Tu peux en choisir plusieurs.</p>}
-                <div className="space-y-2.5">
-                  {options.map((option) => <Choice key={option} text={option} selected={isSelected(option)} multi={step === 2 || step === 3} onClick={() => choose(option)} />)}
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
+        {field === "age" && (
           <>
-            <h1 className="mb-5 text-[25px] font-bold leading-tight tracking-[-.03em] text-[#393A37]">Ton espace est prêt ✨</h1>
-            <div className="mb-5 grid grid-cols-2 gap-3">
-              <div className="mascot-float col-span-2 mx-auto rounded-[30px] bg-[#f1e2db] p-2"><Image src={withBasePath("/images/mascotte-expression-6.png")} alt="La mascotte Treat célèbre ton arrivée" width={220} height={240} className="rounded-3xl" /></div>
-              {badges.map((badge) => <span key={badge} className="rounded-2xl border border-[#e8ddd4] bg-white px-3 py-3 text-center text-sm font-bold text-[#775C52]">✨ {badge}</span>)}
+            <fieldset>
+              <legend className="mb-2 font-bold">Ton âge</legend>
+              <div className="flex flex-wrap gap-2">
+                {ageOptions.map((age) => <Choice key={age} text={`|${age}`} compact selected={answers.age === age} onClick={() => update("age", age)}/>)}
+              </div>
+            </fieldset>
+            <div className="treat-card p-4">
+              <p className="mb-3 flex justify-between gap-2 font-bold"><span>Ton poids (facultatif)</span><span>{weightSkipped ? "Non renseigné" : `${answers.weight ?? 65} kg`}</span></p>
+              <Slider value={typeof answers.weight === "number" ? answers.weight : 65}
+                onValueChange={(value) => update("weight", typeof value === "number" ? value : value[0] ?? 65)}
+                min={40} max={120} step={1} aria-label="Ton poids en kilogrammes" />
+              <button type="button" aria-pressed={weightSkipped} onClick={() => update("weight", weightSkipped ? 65 : "skip")} className="treat-choice mt-4 min-h-11 px-3 text-sm font-bold">Je préfère passer</button>
             </div>
-            <p className="rounded-2xl bg-[#f4eee8] p-4 text-center text-base text-[#71625A]">On va avancer ensemble, un petit pas à la fois.</p>
           </>
+        )}
+
+        {field === "lastPeriod" && (
+          <div className="grid gap-3">
+            <PeriodDatePicker value={answers.lastPeriod === "skip" ? undefined : answers.lastPeriod}
+              onChange={(date) => update("lastPeriod", date)} />
+            <div className="treat-card flex items-center justify-between gap-2 p-3">
+              <p className="text-sm font-bold">Durée moyenne du cycle</p>
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label="Diminuer la durée" disabled={cycleLength <= 15} onClick={() => update("cycleLength", cycleLength - 1)} className="treat-choice grid size-11 place-items-center disabled:opacity-50"><Minus size={15}/></button>
+                <output className="min-w-8 text-center text-sm font-bold tabular-nums">{cycleLength} j</output>
+                <button type="button" aria-label="Augmenter la durée" disabled={cycleLength >= 90} onClick={() => update("cycleLength", cycleLength + 1)} className="treat-choice grid size-11 place-items-center disabled:opacity-50"><Plus size={15}/></button>
+              </div>
+            </div>
+            <Choice text="♡|Je ne sais pas / je préfère passer" selected={answers.lastPeriod === "skip"} onClick={() => update("lastPeriod", "skip")} />
+          </div>
+        )}
+
+        {field === "food" && (
+          <>
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold">Allergies et intolérances (facultatif)</legend>
+              <div className="flex flex-wrap gap-2">
+                {allergyOptions.map((option) => <Choice key={option} compact text={`|${option}`} selected={answers.allergens?.includes(option) ?? false} onClick={() => toggleAllergen(option)}/>)}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold">Personnes au foyer (facultatif)</legend>
+              <div className="flex flex-wrap gap-2">
+                {["1", "2", "3", "4+"].map((option) => <Choice key={option} compact text={`|${option}`} selected={answers.household === option} onClick={() => update("household", option)}/>)}
+              </div>
+            </fieldset>
+          </>
+        )}
+
+        {done && (
+          <div className="flex flex-col items-center gap-3 text-center">
+            <MascotAvatar mood={mood} plain decorative className="w-full max-w-64" />
+            <p className="font-medium text-coral-ink">On va avancer ensemble, un petit pas à la fois.</p>
+            <p className="max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Chaque check-in allume un rayon de ton soleil. Les couleurs te montrent les phases du cycle.</p>
+          </div>
         )}
       </div>
 
-      <div className="-mx-5 mt-auto border-t border-[#eee7df] bg-[#fbf8f3] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Button disabled={!canContinue} {...tapHandlers(next)} className="h-16 w-full rounded-2xl border-2 border-[#875549] border-b-4 bg-[#a36f61] text-lg font-bold text-white shadow-md transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg active:shadow-none disabled:border-[#ddd7d0] disabled:border-b-4 disabled:bg-[#e5e1dc] disabled:text-[#686460] active:translate-y-[2px] active:border-b-2">
-          {step === 8 ? "Découvrir mon espace Treat" : "Continuer"}<ArrowRight size={18} className="ml-2" />
-        </Button>
-      </div>
-    </main>
+      {error && <p role="alert" className="mb-2 text-center text-sm font-bold text-coral-ink">{error}</p>}
+      <button type="button" onClick={next} disabled={!canContinue} className="treat-primary onboarding-next mx-auto min-h-14 w-full max-w-xs">
+        {done ? "Découvrir mon espace" : "Continuer"} <ArrowRight size={18} aria-hidden="true"/>
+      </button>
+    </div>
   );
 }

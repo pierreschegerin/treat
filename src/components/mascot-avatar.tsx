@@ -2,24 +2,13 @@
 
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { useMascot, type LegacyAccessoryId, type ColorId } from "@/lib/mascot-store";
-
 import { MascotAccessory, MascotPet } from "@/components/mascot-artwork";
-import { fitMascotAccessory, getMascotPose, mascotImageSize } from "@/components/mascot-fitting";
+import { FloatingSparkles } from "@/components/floating-sparkles";
 import { withBasePath } from "@/lib/assets";
+import { getMascotIllustration, mascotIllustrations, type MascotIllustration, type MascotMood } from "@/lib/mascot-moods";
+import { fitMascotAccessory } from "@/components/mascot-fitting";
+import { useMascot, type ColorId, type LegacyAccessoryId } from "@/lib/mascot-store";
 import { shopCatalog } from "@/lib/shop-catalog";
-
-const aura: Record<ColorId, { glow: string; filter: string }> = {
-  default: { glow: "#fce9df", filter: "saturate(.77) brightness(1.04)" },
-  menthe: { glow: "#d6efdf", filter: "hue-rotate(91deg) saturate(.58) brightness(1.06)" },
-  lilas: { glow: "#eadcf6", filter: "hue-rotate(227deg) saturate(.65) brightness(1.09)" },
-  cobalt: { glow: "#d9e3fa", filter: "hue-rotate(181deg) saturate(.68) brightness(1.09)" },
-  or_metallique: { glow: "#f8ebbf", filter: "sepia(.35) saturate(.74) brightness(1.05)" },
-  sauge: { glow: "#e0ecd9", filter: "hue-rotate(60deg) saturate(.55) brightness(1.06)" },
-  lavande: { glow: "#eee4f6", filter: "hue-rotate(225deg) saturate(.52) brightness(1.08)" },
-  peche: { glow: "#fbe5d8", filter: "sepia(.13) saturate(.68) brightness(1.06)" },
-  or_doux: { glow: "#faf0d1", filter: "sepia(.25) saturate(.62) brightness(1.06)" },
-};
 
 const accessoryClassName = "pointer-events-none absolute h-auto drop-shadow-sm";
 
@@ -31,64 +20,100 @@ function LegacyAccessory({ id, style }: { id: LegacyAccessoryId; style: CSSPrope
   return <svg viewBox="0 0 90 120" className={accessoryClassName} style={style} aria-hidden="true"><path d="M29 24 Q19 13 28 4 M47 22 Q39 12 48 3 M64 25 Q56 15 65 6" fill="none" stroke="#B1A59B" strokeWidth="4" strokeLinecap="round"/><path d="M12 34 H71 L66 94 Q44 108 18 94 Z" fill="#F5E6CD" stroke="#A98169" strokeWidth="5"/><path d="M70 46 Q91 42 84 66 Q81 79 68 76" fill="none" stroke="#A98169" strokeWidth="6"/><path d="M25 54 Q42 45 58 55" fill="none" stroke="#C89975" strokeWidth="4"/></svg>;
 }
 
-export function MascotAvatar({ expression = 0, className = "w-48" }: { expression?: number; className?: string }) {
+const skinFilters: Record<ColorId, string> = {
+  default: "",
+  peche: "hue-rotate(24deg) saturate(.85)",
+  menthe: "hue-rotate(126deg) saturate(.65)",
+  lilas: "hue-rotate(-64deg) saturate(.78)",
+  cobalt: "hue-rotate(-123deg) saturate(.74)",
+  or_metallique: "hue-rotate(58deg) saturate(.88)",
+};
+
+type AvatarProps = {
+  mood?: MascotMood;
+  size?: number | string;
+  showDecorations?: boolean;
+  celebration?: number;
+  className?: string;
+  plain?: boolean;
+  decorative?: boolean;
+  eager?: boolean;
+  lift?: number;
+};
+
+type PortraitProps = Omit<AvatarProps, "mood" | "plain"> & { illustration: MascotIllustration };
+
+function Portrait({ illustration, color = "default", eager, lift }: {
+  illustration: MascotIllustration;
+  color?: ColorId;
+  eager?: boolean;
+  lift?: number;
+}) {
+  const { width, height } = mascotIllustrations[illustration];
+  const style = { "--mascot-tint": skinFilters[color] || undefined, "--mascot-translation": lift === undefined ? undefined : `0 ${lift}px` } as CSSProperties;
+
+  return (
+    <Image className="mascot-portrait block size-full object-contain"
+      src={withBasePath(`/images/mascot/mascot-${illustration}.png`)}
+      width={width} height={height} style={style} loading={eager ? "eager" : undefined} alt="" />
+  );
+}
+
+function AvatarFrame({ illustration, size, showDecorations, celebration = 0, className, decorative, label, children }: PortraitProps & {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={`relative block aspect-square shrink-0 ${className ?? (size === undefined ? "w-48" : "")}`}
+      style={size === undefined ? undefined : { width: size }} data-mood={illustration}
+      role={decorative ? undefined : "img"} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : label}>
+      {children}
+      {celebration > 0
+        ? <FloatingSparkles key={celebration} mode="burst" />
+        : showDecorations && <FloatingSparkles mode="idle" />}
+    </span>
+  );
+}
+
+export function MascotAvatar({ mood = "happy", plain = false, ...props }: AvatarProps) {
+  const illustration = props.celebration ? "celebrate" : getMascotIllustration(mood);
+  if (plain) {
+    return (
+      <AvatarFrame {...props} illustration={illustration} label="Compagnon Treat">
+        <Portrait illustration={illustration} eager={props.eager || Boolean(props.celebration)} lift={props.lift} />
+      </AvatarFrame>
+    );
+  }
+
+  return <EquippedMascot {...props} illustration={illustration} />;
+}
+
+function EquippedMascot(props: PortraitProps) {
+  const { illustration } = props;
   const { equippedAccessories, equippedColor, equippedPets } = useMascot();
-  const theme = aura[equippedColor];
-  const { pose, index } = getMascotPose(expression, equippedAccessories);
-  const { width, height } = mascotImageSize;
-  const imageStyle = { left: `${50 - pose.center / width * 100}%`, top: `${12 - pose.top / width * 100}%`, filter: theme.filter };
-  const imageProps = {
-    src: withBasePath(`/images/mascotte-expression-${index + 1}.png`),
-    width,
-    height,
-    sizes: "(max-width: 400px) 62vw, 250px",
-    className: "pointer-events-none absolute h-auto w-full",
-  };
-  // Let hats sit above the headband, regardless of equip order.
-  const orderedAccessories = equippedAccessories.toSorted((a, b) => Number(b === "casque") - Number(a === "casque"));
-  const accessories = orderedAccessories.map((id) => ({
-    id,
-    item: shopCatalog.accessory.find((entry) => entry.id === id),
-    ...fitMascotAccessory(pose, id, equippedAccessories.filter((other) => other !== id)),
-  }));
-  const color = shopCatalog.color.find(({ id }) => id === equippedColor);
+  const color = shopCatalog.color.find(({ id }) => id === equippedColor) ?? shopCatalog.color[0];
+  const accessories = equippedAccessories.toSorted((a, b) => Number(b === "casque") - Number(a === "casque"));
   const pets = shopCatalog.pet.filter(({ id }) => equippedPets.includes(id));
-  const label = ["Compagnon Treat", color?.name, ...accessories.map(({ item }) => item?.name), ...pets.map(({ name }) => name)]
+  const label = ["Compagnon Treat", color.name, ...accessories.map((id) => shopCatalog.accessory.find((item) => item.id === id)?.name), ...pets.map(({ name }) => name)]
     .filter(Boolean).join(", ");
 
   return (
-    <div className={`relative isolate aspect-square shrink-0 ${className}`} role="img" aria-label={label}>
-      <span
-        className="absolute inset-[12%] rounded-full blur-2xl"
-        style={{ backgroundColor: theme.glow, opacity: equippedColor === "default" ? .8 : .08 }}
-        aria-hidden="true"
-      />
-      <div className="absolute inset-0">
-        <Image {...imageProps} alt="" style={imageStyle}/>
-        {accessories.map(({ id, item, style }) => item
-          ? <MascotAccessory key={id} id={item.id} className={accessoryClassName} style={style}/>
-          : <LegacyAccessory key={id} id={id as LegacyAccessoryId} style={style}/>)}
-        {accessories.map(({ id, grip }) => grip && (
-          <Image
-            key={id}
-            {...imageProps}
-            alt=""
-            aria-hidden="true"
-            style={{
-              ...imageStyle,
-              // Draw the fingers in front of the handle or pole.
-              clipPath: `ellipse(${15 / width * 100}% ${13 / height * 100}% at ${grip[0] / width * 100}% ${grip[1] / height * 100}%)`,
-            }}
-          />
-        ))}
-      </div>
+    <AvatarFrame {...props} label={label}>
+      <Portrait illustration={illustration} color={equippedColor} eager={props.eager || Boolean(props.celebration)} lift={props.lift} />
+      {accessories.map((id) => {
+        const item = shopCatalog.accessory.find((entry) => entry.id === id);
+        const style = fitMascotAccessory(illustration, id, accessories);
+        return item
+          ? <MascotAccessory key={id} id={item.id} className={accessoryClassName} style={style} />
+          : <LegacyAccessory key={id} id={id as LegacyAccessoryId} style={style} />;
+      })}
       {pets.length > 0 && (
-        <div className={`pointer-events-none absolute inset-x-[-10%] bottom-0 flex items-end ${pets.length === 1 ? "justify-end" : "justify-between"}`}>
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-end">
           {pets.map(({ id }) => (
-            <MascotPet key={id} id={id} className="w-full min-w-0 max-w-[30%] drop-shadow-sm"/>
+            <MascotPet key={id} id={id} className="w-1/5 drop-shadow-sm" />
           ))}
-        </div>
+        </span>
       )}
-    </div>
+    </AvatarFrame>
   );
 }

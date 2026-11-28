@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { CHECKIN_REWARD, COMPLETED_ACTIONS_KEY, readCompletedActions, readWatchedVideos, VIDEO_REWARD, WATCHED_VIDEOS_KEY } from "@/lib/coins";
+import { awardAction, CHECKIN_REWARD, COMPLETED_ACTIONS_KEY, readCompletedActions, readWatchedVideos, VIDEO_REWARD, WATCHED_VIDEOS_KEY } from "@/lib/coins";
 import { CYCLE_STORAGE_KEY, initialCycleState } from "@/lib/cycle";
 
 import { shopItems, type CatalogId, type ShopCategory } from "@/lib/shop-catalog";
 
 const legacyAccessories = ["bouillotte", "plaid", "tasse", "couronne_fleurs", "lunettes_repos"] as const;
-const legacyColors = ["sauge", "lavande", "peche", "or_doux"] as const;
+
 export type LegacyAccessoryId = (typeof legacyAccessories)[number];
 export type AccessoryId = "none" | LegacyAccessoryId | CatalogId<"accessory">;
-export type ColorId = (typeof legacyColors)[number] | CatalogId<"color">;
+export type ColorId = CatalogId<"color">;
 export type PetId = CatalogId<"pet">;
 type DanceId = CatalogId<"dance">;
-type ShopItemId = Exclude<CatalogId, "default"> | LegacyAccessoryId | (typeof legacyColors)[number];
+type ShopItemId = Exclude<CatalogId, "default"> | LegacyAccessoryId;
 type MascotState = {
   points: number;
   earnedTotal: number;
@@ -33,7 +33,6 @@ const itemCategories = new Map<string, ShopCategory>(
   shopItems.filter(({ id }) => id !== "default").map(({ id, category }) => [id, category]),
 );
 for (const id of legacyAccessories) itemCategories.set(id, "accessory");
-for (const id of legacyColors) itemCategories.set(id, "color");
 
 function earnedTotal() {
   try {
@@ -49,7 +48,10 @@ function earnedTotal() {
 
 function currentItemId(id: unknown) {
   if (id === "raton") return "chat";
-  return id === "bouclier" ? "matcha" : id;
+  if (id === "bouclier") return "matcha";
+  if (id === "sauge") return "menthe";
+  if (id === "lavande") return "lilas";
+  return id === "or_doux" ? "or_metallique" : id;
 }
 
 function parseState(raw: string | null, currentEarned: number): MascotState {
@@ -73,13 +75,14 @@ function parseState(raw: string | null, currentEarned: number): MascotState {
     }
 
     const accessories = Array.isArray(saved.equippedAccessories) ? saved.equippedAccessories : [saved.equippedAccessory];
+    const color = currentItemId(saved.equippedColor);
     const pets = Array.isArray(saved.equippedPets) ? saved.equippedPets : [saved.equippedPet];
     return {
       points: typeof saved.points === "number" && Number.isFinite(saved.points) ? Math.max(0, saved.points) : INITIAL_POINTS,
       earnedTotal: typeof saved.earnedTotal === "number" && Number.isFinite(saved.earnedTotal) ? saved.earnedTotal : currentEarned,
       unlockedItems,
       equippedAccessories: [...new Set(accessories.map(currentItemId).filter((id) => isEquipped(id, "accessory")))].slice(0, ACCESSORY_LIMIT) as MascotState["equippedAccessories"],
-      equippedColor: isEquipped(saved.equippedColor, "color") ? saved.equippedColor! : "default",
+      equippedColor: isEquipped(color, "color") ? color as ColorId : "default",
       equippedPets: [...new Set(pets.map(currentItemId).filter((id) => isEquipped(id, "pet")))] as PetId[],
       equippedDance: isEquipped(saved.equippedDance, "dance") ? saved.equippedDance! : null,
     };
@@ -139,6 +142,18 @@ export function addDouceurPoints(amount: number) {
     return persist({ ...current, points }) ? points : null;
   } catch {
     return null;
+  }
+}
+
+export function awardDouceurAction(id: string, amount: number) {
+  try {
+    // Initialize the wallet before recording a reward from a page without a balance.
+    syncState();
+    if (!awardAction(id, amount)) return false;
+    syncState();
+    return true;
+  } catch {
+    return false;
   }
 }
 

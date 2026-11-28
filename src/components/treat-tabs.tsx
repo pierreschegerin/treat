@@ -35,9 +35,9 @@ export function TreatTabs<Id extends string>({
 
   return (
     <Tabs value={selection.id} onValueChange={changeCategory} className={className}>
-      <TabsList aria-label={label} className={cn("treat-menu grid w-full items-stretch gap-1 rounded-2xl border-2 border-b-4 border-[#e4d6ca] bg-[#f0e7de] p-1.5", columnsClassName)}>
+      <TabsList aria-label={label} className={cn("treat-menu grid w-full items-stretch gap-1 rounded-2xl border-2 border-b-4 border-[#e4d6ca] bg-button-surface p-1.5", columnsClassName)}>
         {categories.map(({ id, label, icon }) => (
-          <TabsTrigger key={id} value={id} className="treat-menu-tab treat-press h-auto min-h-16 flex-col gap-1 rounded-xl border-2 border-b-4 px-0 py-1.5 text-center text-[#65534b] after:hidden data-active:border-[#e0b8aa] data-active:bg-[#fff8f3] data-active:text-[#793e3a]">
+          <TabsTrigger key={id} value={id} className="treat-menu-tab treat-press h-auto min-h-16 flex-col gap-1 rounded-xl border-2 border-b-4 bg-button-surface px-0 py-1.5 text-center text-[#65534b] after:hidden data-active:border-[#e0b8aa] data-active:bg-button-surface data-active:text-[#793e3a]">
             <span className="text-lg leading-5" aria-hidden="true">{icon}</span>
             <span className="max-w-full whitespace-normal">{label}</span>
           </TabsTrigger>

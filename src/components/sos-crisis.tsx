@@ -1,12 +1,14 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowLeft, Bed, Check, HeartHandshake, HeartPulse, Pause, Play, RotateCcw } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Bed, HeartHandshake, HeartPulse, Pause, Play, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DouceurCoin } from "@/components/coin-ui";
 import { MascotAvatar } from "@/components/mascot-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { addDouceurPoints } from "@/lib/mascot-store";
+import { useMascotCelebration } from "@/lib/use-mascot-celebration";
 
 const SESSION_MS = 60_000;
 const INHALE_MS = 4_000;
@@ -14,19 +16,17 @@ const EXHALE_MS = 6_000;
 const CYCLE_MS = INHALE_MS + EXHALE_MS;
 const CARE_POINTS = 15;
 
-const CalmMascot = memo(function CalmMascot() {
-  return <MascotAvatar expression={0} className="w-12" />;
-});
-
 function BreathingExercise() {
   const [elapsed, setElapsed] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [completionMessage, setCompletionMessage] = useState("");
   const sessionRewardGranted = useRef(false);
+  const { celebration, celebrate, reset: resetCelebration } = useMascotCelebration();
 
   const finish = useCallback(() => {
     setElapsed(SESSION_MS);
     setStartedAt(null);
+    celebrate();
     if (sessionRewardGranted.current) {
       setCompletionMessage("Minute terminée. Prends ton temps.");
       return;
@@ -36,7 +36,7 @@ function BreathingExercise() {
     setCompletionMessage(sessionRewardGranted.current
       ? "Une minute pour toi · +30 Points de Douceur"
       : "Minute terminée. Les points n’ont pas pu être ajoutés.");
-  }, []);
+  }, [celebrate]);
 
   useEffect(() => {
     if (startedAt === null) return;
@@ -69,6 +69,7 @@ function BreathingExercise() {
     : "Je suis là, à ton rythme.";
 
   function reset() {
+    resetCelebration();
     setStartedAt(null);
     setElapsed(0);
     setCompletionMessage("");
@@ -97,6 +98,8 @@ function BreathingExercise() {
           <h2 id="sos-breath-heading" className="text-xl font-extrabold tracking-tight">Respiration guidée</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">Inspire 4 s · Expire 6 s · Sans forcer</p>
         </div>
+
+        <MascotAvatar mood="zen" size={84} lift={-6 * phaseProgress} celebration={celebration} plain decorative eager />
 
         <div data-phase={isComplete ? "complete" : inhaling ? "inhale" : "exhale"} className="sos-breath-ring relative grid aspect-square w-full max-w-64 place-items-center rounded-full border-4 border-b-8 shadow-[0_8px_18px_#765a4b1a]">
           <svg className="pointer-events-none absolute inset-0 size-full -rotate-90" viewBox="0 0 248 248" aria-hidden="true">
@@ -142,10 +145,7 @@ function BreathingExercise() {
         </div>
       </section>
 
-      <div className="flex items-center gap-2 px-2">
-        <div aria-hidden="true"><CalmMascot /></div>
-        <p className="rounded-2xl border border-border bg-card px-3 py-2 text-sm leading-snug font-semibold text-muted-foreground">{encouragement}</p>
-      </div>
+      <p className="rounded-2xl border border-border bg-card px-3 py-2 text-sm leading-snug font-semibold text-muted-foreground">{encouragement}</p>
     </>
   );
 }
@@ -153,11 +153,13 @@ function BreathingExercise() {
 function ExpressCare() {
   const [careStatus, setCareStatus] = useState<"idle" | "granted" | "error">("idle");
   const careRewardGranted = useRef(false);
+  const { celebration, celebrate } = useMascotCelebration();
 
   function confirmCare() {
     if (careRewardGranted.current) return;
     careRewardGranted.current = addDouceurPoints(CARE_POINTS) !== null;
     setCareStatus(careRewardGranted.current ? "granted" : "error");
+    if (careRewardGranted.current) celebrate();
   }
 
   return (
@@ -175,11 +177,13 @@ function ExpressCare() {
       <Button type="button" variant="secondary" onClick={confirmCare} aria-disabled={careStatus === "granted"}
         className="treat-press h-auto min-h-14 w-full touch-manipulation justify-start gap-3 rounded-2xl border-2 border-b-4 border-[#c9d8c8] bg-secondary p-4 text-left whitespace-normal text-secondary-foreground aria-disabled:cursor-default aria-disabled:active:translate-y-0">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card">
-          {careStatus === "granted" ? <Check aria-hidden="true" /> : <HeartHandshake aria-hidden="true" />}
+          {careStatus === "granted"
+            ? <MascotAvatar mood="love" size={34} celebration={celebration} plain decorative />
+            : <HeartHandshake aria-hidden="true" />}
         </span>
         <span className="flex min-w-0 flex-col gap-1 text-base leading-tight font-extrabold">
           {careStatus === "granted" ? "Soin enregistré" : "J’ai posé ma bouillotte / pris soin de moi"}
-          <span className="text-xs font-bold">+{CARE_POINTS} Douceur</span>
+          <span className="inline-flex items-center gap-1 text-xs font-bold"><DouceurCoin size={19} />+{CARE_POINTS} Douceur</span>
         </span>
       </Button>
       <div role="status" className={careStatus === "idle" ? "sr-only" : "px-2 text-sm font-semibold text-secondary-foreground"}>
@@ -205,7 +209,7 @@ export function SosCrisis() {
           <Dialog.Popup initialFocus={titleRef} className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1rem)] outline-none min-[375px]:px-5">
             <header className="flex items-center gap-3">
               <Dialog.Close render={<Button variant="outline" size="icon-lg" />}
-                aria-label="Fermer le mode SOS" className="treat-press size-12 touch-manipulation rounded-2xl border-2 border-b-4 border-[#e8dacd] bg-[#fffdfa] text-primary">
+                aria-label="Fermer le mode SOS" className="treat-press size-12 touch-manipulation rounded-2xl border-2 border-b-4 border-[#e8dacd] bg-button-surface text-primary">
                 <ArrowLeft className="size-5" aria-hidden="true" />
               </Dialog.Close>
               <div className="flex min-w-0 flex-col items-start gap-1">

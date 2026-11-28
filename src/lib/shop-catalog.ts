@@ -26,11 +26,12 @@ export const shopCatalog = {
     { id: "capybara", name: "Capybara Imperturbable", price: 220, icon: "🐾", description: "Zéro stress, quoi qu’il arrive" },
   ],
   color: [
-    { id: "default", name: "Abricot Original", price: 0, icon: "🍑", swatch: "#f8d5b6" },
-    { id: "menthe", name: "Menthe Électrique", price: 50, icon: "🌿", swatch: "#c7e7d4" },
-    { id: "lilas", name: "Lilas Pop", price: 80, icon: "💜", swatch: "#dfc9f1" },
-    { id: "cobalt", name: "Bleu Cobalt", price: 110, icon: "💙", swatch: "#c4d5f2" },
-    { id: "or_metallique", name: "Or Métallique", price: 150, icon: "✨", swatch: "#f1dfaa" },
+    { id: "default", name: "Rose Pétale", price: 0, icon: "🌸", swatch: "#FD6F80" },
+    { id: "peche", name: "Pêche Douce", price: 45, icon: "🍑", swatch: "#F5A081" },
+    { id: "menthe", name: "Vert Sauge", price: 50, icon: "🌿", swatch: "#9DBE98" },
+    { id: "lilas", name: "Lavande Pop", price: 80, icon: "💜", swatch: "#B9A3E8" },
+    { id: "cobalt", name: "Bleu Ciel", price: 110, icon: "💙", swatch: "#91BCEB" },
+    { id: "or_metallique", name: "Or Solaire", price: 150, icon: "✨", swatch: "#FFC65C" },
   ],
   dance: [
     { id: "hochement", name: "Hochement de Tête", price: 60, icon: "🙂‍↕️" },

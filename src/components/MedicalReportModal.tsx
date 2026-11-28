@@ -10,7 +10,7 @@ const initialReport = buildMedicalReport(null, null, new Date("2026-01-01T12:00:
 function ReportSheet({ report }: { report: MedicalReport }) {
   const period = `${formatReportDate(report.periodStart)} – ${formatReportDate(report.periodEnd)}`;
 
-  return <article className="medical-report-print mx-auto w-full max-w-[794px] bg-white p-5 text-[#252525] sm:p-7" aria-label="Aperçu du bilan médical Treat">
+  return <article className="medical-report-print mx-auto w-full max-w-[794px] bg-card p-5 text-[#252525] sm:p-7" aria-label="Aperçu du bilan médical Treat">
     <header className="flex items-start justify-between gap-4 border-b border-[#c9c9c9] pb-3">
       <div>
         <div className="flex items-center gap-2 text-[#715c56]"><span className="grid size-7 place-items-center rounded-lg bg-[#f2e9e5]"><Activity size={16}/></span><span className="text-base font-extrabold tracking-tight">Treat</span></div>
@@ -120,13 +120,13 @@ export function MedicalReportModal() {
   const modal = mounted && open ? createPortal(
     <div className="medical-report-overlay fixed inset-0 z-[100] flex flex-col bg-[#282522]/55 px-3 py-3 sm:px-6 sm:py-5" role="presentation">
       <button type="button" tabIndex={-1} aria-label="Fermer l’aperçu du rapport" className="absolute inset-0 cursor-default" onClick={() => setOpen(false)}/>
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="medical-report-title" className="relative z-10 mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden rounded-3xl bg-[#f7f5f2] shadow-[0_18px_70px_rgba(20,17,15,.28)]">
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="medical-report-title" className="relative z-10 mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col overflow-hidden rounded-3xl bg-background shadow-[0_18px_70px_rgba(20,17,15,.28)]">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e4ddd7] px-4 py-3 sm:px-5">
           <div><h2 id="medical-report-title" ref={titleRef} tabIndex={-1} className="text-sm font-extrabold text-[#443d38] outline-none">Aperçu du rapport</h2><p className="mt-0.5 text-xs text-[#726862]">Bilan de démonstration · 1 page A4</p></div>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#625852] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c]"><X size={18}/></button>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="grid size-10 shrink-0 place-items-center rounded-full bg-button-surface text-[#625852] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c]"><X size={18}/></button>
         </header>
         <div className="medical-report-scroll min-h-0 flex-1 overflow-y-auto p-3 sm:p-5"><ReportSheet report={report}/></div>
-        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-[#e4ddd7] bg-white px-4 py-3 sm:px-5">
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-[#e4ddd7] bg-card px-4 py-3 sm:px-5">
           <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-full px-4 text-sm font-bold text-[#615650] hover:bg-[#f4f0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c]">Fermer</button>
           <button type="button" onClick={() => window.print()} className="flex min-h-11 items-center gap-2 rounded-full bg-[#89574c] px-4 text-sm font-bold text-white transition-colors hover:bg-[#75483f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c] focus-visible:ring-offset-2"><Printer size={16}/>Imprimer / Enregistrer en PDF</button>
         </footer>
@@ -138,7 +138,7 @@ export function MedicalReportModal() {
   return <>
     <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-[1fr_auto]">
       <button type="button" onClick={showReport} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-[#89574c] bg-[#a66b5d] px-3 text-sm font-extrabold text-white transition-colors hover:bg-[#955e52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c] focus-visible:ring-offset-2"><ClipboardPlus size={17}/>Exporter mon bilan médecin (PDF)</button>
-      <button type="button" onClick={showReport} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#ded4ca] bg-white px-3 text-sm font-bold text-[#655850] transition-colors hover:bg-[#faf6f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c]"><CalendarDays size={16}/>Aperçu du rapport</button>
+      <button type="button" onClick={showReport} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-[#ded4ca] bg-button-surface px-3 text-sm font-bold text-[#655850] transition-colors hover:bg-button-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c]"><CalendarDays size={16}/>Aperçu du rapport</button>
     </div>
     {modal}
   </>;

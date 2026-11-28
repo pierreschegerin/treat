@@ -127,8 +127,8 @@ export function PeriodDatePicker({ value, onChange }: { value?: string; onChange
   return (
     <div>
       <p className="mb-2 text-base font-bold text-[#5E554E]">Premier jour des dernières règles</p>
-      <div className="relative rounded-[24px] border-2 border-[#ece3da] bg-white px-2.5 py-3 shadow-sm">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-[calc(50%+12px)] h-[44px] -translate-y-1/2 rounded-xl border-y border-[#e8cec5] bg-[#f9eeea]" />
+      <div className="treat-card relative rounded-3xl px-2.5 py-3 shadow-sm">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-[calc(50%+12px)] h-[44px] -translate-y-1/2 rounded-xl border-y border-border bg-[var(--onboarding-selected,var(--accent))]" />
         <div className="relative flex gap-1">
           <WheelColumn label="Jour" values={days} value={parts.day} maxValue={lastDay} onChange={(day) => change({ ...parts, day })} />
           <WheelColumn label="Mois" values={months} value={parts.month} maxValue={parts.year === currentYear ? currentMonth : 12} onChange={(month) => change({ ...parts, month })} />

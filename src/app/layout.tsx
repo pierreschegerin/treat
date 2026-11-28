@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
 import { withBasePath } from "@/lib/assets";
+
+const roboto = localFont({
+  src: "./fonts/roboto-latin.ttf",
+  variable: "--font-roboto",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Treat — prendre soin de soi, à son rythme",
@@ -22,9 +30,9 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#fbf8f3",
+  themeColor: "#ffedc5",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body><AppShell>{children}</AppShell></body></html>;
+  return <html lang="fr" className={roboto.variable}><body><AppShell>{children}</AppShell></body></html>;
 }
