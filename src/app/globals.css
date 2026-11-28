@@ -166,20 +166,25 @@ button.shop-item-action { font-size: .9375rem; line-height: 1.2; font-weight: 80
   .treat-panel-enter .treat-card-list > :nth-child(n+4) { animation-delay: 75ms; }
 }
 
-.sos-breath-progress {
-  width: clamp(218px, 68vw, 280px);
-  aspect-ratio: 1;
+.sos-breath-ring {
+  --breath-surface: var(--secondary);
+  --breath-edge: #c9d8c8;
+  --breath-track: #d9e4d7;
+  --breath-arc: #6d8971;
+  --breath-ink: var(--secondary-foreground);
+  background: linear-gradient(145deg, var(--card) 8%, var(--breath-surface));
+  border-color: var(--breath-edge);
 }
-.sos-breath-progress::before {
-  position: absolute;
-  inset: 15px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 36%, #fffaf6 0%, #f7eae3 72%, #f0dfd7 100%);
-  box-shadow: 0 10px 28px rgba(120, 84, 70, .09);
-  content: "";
+.sos-breath-ring[data-phase="exhale"] {
+  --breath-surface: var(--accent);
+  --breath-edge: #e5cec4;
+  --breath-track: #eedbd3;
+  --breath-arc: #b77c6e;
+  --breath-ink: var(--accent-foreground);
 }
-.sos-progress-circle { transition: stroke-dashoffset .2s linear, stroke .25s ease; }
-@media (prefers-reduced-motion: reduce) { .sos-progress-circle { transition: none; } }
+.sos-breath-track { stroke: var(--breath-track); }
+.sos-breath-arc { stroke: var(--breath-arc); }
+.sos-breath-instruction { color: var(--breath-ink); }
 
 @media print {
   @page { size: A4; margin: 12mm; }

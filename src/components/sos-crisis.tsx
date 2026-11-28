@@ -1,132 +1,228 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { HeartPulse, X } from "lucide-react";
-import { TreatMascot } from "@/components/treat-mascot";
+import { Dialog } from "@base-ui/react/dialog";
+import { ArrowLeft, Bed, Check, HeartHandshake, HeartPulse, Pause, Play, RotateCcw } from "lucide-react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { MascotAvatar } from "@/components/mascot-avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { addDouceurPoints } from "@/lib/mascot-store";
 
-const SESSION_DURATION = 60;
-const BREATH_CYCLE_DURATION = 10;
-const INHALE_DURATION = 4;
+const SESSION_MS = 60_000;
+const INHALE_MS = 4_000;
+const EXHALE_MS = 6_000;
+const CYCLE_MS = INHALE_MS + EXHALE_MS;
+const CARE_POINTS = 15;
 
-export function SosCrisis() {
-  const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [rewardMessage, setRewardMessage] = useState("");
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const dialogRef = useRef<HTMLElement>(null);
-  const startedAt = useRef(0);
-  const rewardGranted = useRef(false);
+const CalmMascot = memo(function CalmMascot() {
+  return <MascotAvatar expression={0} className="w-12" />;
+});
 
-  useEffect(() => setMounted(true), []);
+function BreathingExercise() {
+  const [elapsed, setElapsed] = useState(0);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [completionMessage, setCompletionMessage] = useState("");
+  const sessionRewardGranted = useRef(false);
+
+  const finish = useCallback(() => {
+    setElapsed(SESSION_MS);
+    setStartedAt(null);
+    if (sessionRewardGranted.current) {
+      setCompletionMessage("Minute terminée. Prends ton temps.");
+      return;
+    }
+
+    sessionRewardGranted.current = addDouceurPoints(30) !== null;
+    setCompletionMessage(sessionRewardGranted.current
+      ? "Une minute pour toi · +30 Points de Douceur"
+      : "Minute terminée. Les points n’ont pas pu être ajoutés.");
+  }, []);
 
   useEffect(() => {
-    if (!open) return;
-    startedAt.current = Date.now();
-    rewardGranted.current = false;
-    setElapsedSeconds(0);
-    setRewardMessage("");
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    titleRef.current?.focus();
-
-    const timer = window.setInterval(() => {
-      const elapsed = Math.min(SESSION_DURATION, (Date.now() - startedAt.current) / 1000);
-      setElapsedSeconds(elapsed);
-      if (elapsed >= SESSION_DURATION) {
-        window.clearInterval(timer);
-        if (!rewardGranted.current) {
-          rewardGranted.current = true;
-          setRewardMessage(addDouceurPoints(30) === null
-            ? "Cycle terminé. Les pièces n’ont pas pu être ajoutées."
-            : "Cycle terminé · +30 pièces");
-        }
+    if (startedAt === null) return;
+    const tick = window.setInterval(() => {
+      const nextElapsed = performance.now() - startedAt;
+      if (nextElapsed >= SESSION_MS) {
+        window.clearInterval(tick);
+        finish();
+      } else {
+        setElapsed(nextElapsed);
       }
-    }, 100);
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-      if (event.key !== "Tab") return;
-      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled])");
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === titleRef.current)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+    }, 50);
+    return () => window.clearInterval(tick);
+  }, [startedAt, finish]);
+
+  const isRunning = startedAt !== null;
+  const isComplete = elapsed === SESSION_MS;
+  const isPaused = !isRunning && elapsed > 0 && !isComplete;
+  const cycleElapsed = elapsed % CYCLE_MS;
+  const inhaling = cycleElapsed < INHALE_MS;
+  const phaseRemaining = Math.ceil(((inhaling ? INHALE_MS : CYCLE_MS) - cycleElapsed) / 1000);
+  const phaseProgress = isComplete ? 0 : inhaling ? cycleElapsed / INHALE_MS : (CYCLE_MS - cycleElapsed) / EXHALE_MS;
+  const secondsLeft = Math.ceil((SESSION_MS - elapsed) / 1000);
+  const phaseLabel = isComplete ? "Minute terminée" : inhaling ? "Inspire doucement…" : "Expire lentement…";
+  const encouragement = isComplete ? "On prend encore un instant, si tu veux."
+    : isPaused ? "On reprend quand tu veux."
+    : elapsed >= 50_000 ? "Dernières secondes, relâche les épaules…"
+    : elapsed >= 20_000 ? "Tu gères super bien…"
+    : isRunning ? "Je respire avec toi…"
+    : "Je suis là, à ton rythme.";
+
+  function reset() {
+    setStartedAt(null);
+    setElapsed(0);
+    setCompletionMessage("");
+  }
+
+  function toggleBreathing() {
+    if (startedAt !== null) {
+      const pausedAt = performance.now() - startedAt;
+      if (pausedAt >= SESSION_MS) {
+        finish();
+      } else {
+        setElapsed(pausedAt);
+        setStartedAt(null);
       }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
-    };
-  }, [open]);
+      return;
+    }
 
-  const secondsLeft = Math.max(0, SESSION_DURATION - Math.floor(elapsedSeconds));
-  const isComplete = secondsLeft === 0;
-  const breathElapsed = elapsedSeconds % BREATH_CYCLE_DURATION;
-  const breathingIn = breathElapsed < INHALE_DURATION;
-  const phaseDuration = breathingIn ? INHALE_DURATION : BREATH_CYCLE_DURATION - INHALE_DURATION;
-  const phaseElapsed = isComplete ? phaseDuration : breathingIn ? breathElapsed : breathElapsed - INHALE_DURATION;
-  const phaseSecondsLeft = Math.max(0, Math.ceil(phaseDuration - phaseElapsed));
-  const sessionProgress = Math.min(1, elapsedSeconds / SESSION_DURATION);
-  const phaseLabel = isComplete ? "Cycle terminé" : breathingIn ? "Inspire" : "Expire";
-  const ringCircumference = 2 * Math.PI * 132;
-  const timerText = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
+    if (isComplete) reset();
+    setStartedAt(performance.now() - (isComplete ? 0 : elapsed));
+  }
 
-  return <>
-    <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "14px", fontWeight: 800, letterSpacing: "-.035em", lineHeight: 1.1 }} className="treat-card treat-press flex min-h-11 shrink-0 items-center gap-1.5 pl-2 pr-4 text-[13px] min-[380px]:text-sm leading-tight font-extrabold tracking-[-.035em] text-[#824b42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e5e50] focus-visible:ring-offset-2">
-      <span className="grid size-7 shrink-0 place-items-center rounded-xl bg-[#f4e6e1] text-[#89574c]" aria-hidden="true"><HeartPulse size={14}/></span>SOS Crise
-    </button>
-    {mounted && open && createPortal(
-      <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#fbf8f3] text-[#453d38]" role="presentation">
-        <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="sos-title" className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1rem)]">
-          <header className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#89574c]"><HeartPulse size={18}/><span>Mode SOS Crise</span></div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Fermer le mode SOS" className="grid size-10 place-items-center rounded-full bg-white text-[#665a54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e5e50]"><X size={19}/></button>
-          </header>
+  return (
+    <>
+      <section aria-labelledby="sos-breath-heading" className="treat-card flex flex-col items-center gap-4 rounded-3xl p-4 min-[375px]:p-5">
+        <div className="text-center">
+          <h2 id="sos-breath-heading" className="text-xl font-extrabold tracking-tight">Respiration guidée</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Inspire 4 s · Expire 6 s · Sans forcer</p>
+        </div>
 
-          <div className="flex flex-1 flex-col items-center justify-center py-3">
-            <div className="text-center">
-              <h1 id="sos-title" ref={titleRef} tabIndex={-1} className="text-[24px] font-extrabold tracking-[-.04em] text-[#463b36] outline-none">On traverse la prochaine minute</h1>
-              <p className="mt-1.5 text-[13px] leading-snug text-[#71645d]">Le minuteur démarre maintenant. Tu peux simplement suivre la respiration.</p>
-            </div>
-
-            <div className="mt-2 flex items-center justify-center gap-2" aria-hidden="true"><TreatMascot expression={0} size={46}/><span className="max-w-36 text-left text-[11px] leading-snug text-[#75665e]">Je reste avec toi, à ton rythme.</span></div>
-
-            <div className="mt-1 flex flex-col items-center">
-              <span className="text-[11px] font-semibold text-[#796d66]">Temps restant</span>
-              <p role="timer" aria-live="off" aria-label={`${secondsLeft} secondes restantes`} className="text-[clamp(3.25rem,15vw,5rem)] font-extrabold leading-none tracking-[-.065em] tabular-nums text-[#51413b]">{isComplete ? "0:00" : timerText}</p>
-            </div>
-
-            <div className="sos-breath-progress relative mt-1 grid shrink-0 place-items-center">
-              <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 288 288" aria-hidden="true">
-                <circle cx="144" cy="144" r="132" fill="none" stroke="#eadbd3" strokeWidth="12" />
-                <circle cx="144" cy="144" r="132" fill="none" stroke="#a97162" strokeWidth="12" strokeLinecap="round" strokeDasharray={ringCircumference} strokeDashoffset={ringCircumference * (1 - sessionProgress)} className="sos-progress-circle" />
-              </svg>
-              <div className="flex flex-col items-center text-center">
-                <span className="text-[17px] font-bold text-[#6d554c]">{phaseLabel}</span>
-                <span role="timer" aria-live="off" aria-label={isComplete ? "Cycle terminé" : `${phaseSecondsLeft} secondes pour ${breathingIn ? "inspirer" : "expirer"}`} className="mt-0.5 text-[clamp(3.5rem,17vw,5.25rem)] font-extrabold leading-[.92] tracking-[-.07em] tabular-nums text-[#51413b]">{isComplete ? "✓" : phaseSecondsLeft}</span>
-                {!isComplete && <span className="mt-1 text-[13px] font-semibold text-[#786963]">{phaseSecondsLeft > 1 ? "secondes" : "seconde"}</span>}
-              </div>
-            </div>
-
-            <p className="mt-1 text-[11px] font-medium text-[#796d66]">Inspire 4 s · expire 6 s · sans forcer</p>
-            <p role="status" aria-live="polite" className="mt-1 min-h-5 text-center text-xs font-bold text-[#63715d]">{rewardMessage}</p>
+        <div data-phase={isComplete ? "complete" : inhaling ? "inhale" : "exhale"} className="sos-breath-ring relative grid aspect-square w-full max-w-64 place-items-center rounded-full border-4 border-b-8 shadow-[0_8px_18px_#765a4b1a]">
+          <svg className="pointer-events-none absolute inset-0 size-full -rotate-90" viewBox="0 0 248 248" aria-hidden="true">
+            <circle cx="124" cy="124" r="109" fill="none" strokeWidth="12" className="sos-breath-track" />
+            <circle cx="124" cy="124" r="109" fill="none" pathLength="100" strokeWidth="12" strokeLinecap="round"
+              strokeDasharray="100 100" strokeDashoffset={100 * (1 - phaseProgress)} opacity={phaseProgress > 0 ? 1 : 0} className="sos-breath-arc" />
+          </svg>
+          <div className="relative flex w-2/3 flex-col items-center gap-1 text-center">
+            <p aria-live="polite" aria-atomic="true" className="sos-breath-instruction text-xl leading-tight font-extrabold min-[375px]:text-2xl">
+              {phaseLabel}
+              {isPaused && <span className="sr-only"> · En pause</span>}
+            </p>
+            <span role="timer" aria-label={`${secondsLeft} secondes restantes`} className="text-4xl leading-none font-extrabold tracking-tight tabular-nums">
+              00:{String(secondsLeft).padStart(2, "0")}
+            </span>
+            <span role="timer" aria-label={isComplete ? "Six cycles terminés" : `${phaseRemaining} secondes dans cette phase`} className="sos-breath-instruction text-sm font-bold tabular-nums">
+              {isComplete ? "6 cycles terminés" : `${phaseRemaining} s`}
+            </span>
           </div>
+        </div>
 
-          <p className="pb-1 text-center text-[10px] leading-snug text-[#7a6e67]">Si la douleur est nouvelle, très intense ou inquiétante, contacte un·e professionnel·le de santé.</p>
-        </section>
-      </div>,
-      document.body,
-    )}
-  </>;
+        <div className="flex w-full flex-col gap-1.5">
+          <span id="sos-minute-progress-label" className="text-xs font-semibold text-muted-foreground">Progression de la minute</span>
+          <div role="progressbar" aria-labelledby="sos-minute-progress-label" aria-valuemax={60} aria-valuenow={Math.floor(elapsed / 1000)} className="h-2 overflow-hidden rounded-full bg-accent">
+            <div className="h-full origin-left rounded-full bg-primary/70" style={{ transform: `scaleX(${elapsed / SESSION_MS})` }} />
+          </div>
+        </div>
+
+        <div className="flex w-full flex-col items-center gap-1">
+          <Button type="button" onClick={toggleBreathing} className="treat-press h-auto min-h-13 w-full touch-manipulation gap-2 rounded-2xl border-2 border-b-4 border-[#713c39] bg-[#94524d] px-3 py-2 whitespace-normal text-white hover:bg-[#894a45] active:not-aria-[haspopup]:translate-y-[2px] motion-reduce:active:translate-y-0">
+            {isRunning ? <Pause data-icon="inline-start" aria-hidden="true" /> : <Play data-icon="inline-start" aria-hidden="true" />}
+            <span className="text-base leading-tight font-extrabold tracking-tight min-[375px]:text-lg">
+              {isRunning ? "Mettre en pause" : isPaused ? "Reprendre la respiration" : isComplete ? "Refaire une minute" : "Démarrer la respiration"}
+            </span>
+          </Button>
+          <Button type="button" variant="ghost" onClick={reset} disabled={!isRunning && elapsed === 0} className="h-11 touch-manipulation rounded-2xl text-muted-foreground">
+            <RotateCcw data-icon="inline-start" aria-hidden="true" />
+            <span className="text-sm font-bold">Réinitialiser</span>
+          </Button>
+        </div>
+        <div role="status" className={completionMessage ? "text-center text-sm font-bold text-secondary-foreground" : "sr-only"}>
+          {completionMessage}
+        </div>
+      </section>
+
+      <div className="flex items-center gap-2 px-2">
+        <div aria-hidden="true"><CalmMascot /></div>
+        <p className="rounded-2xl border border-border bg-card px-3 py-2 text-sm leading-snug font-semibold text-muted-foreground">{encouragement}</p>
+      </div>
+    </>
+  );
+}
+
+function ExpressCare() {
+  const [careStatus, setCareStatus] = useState<"idle" | "granted" | "error">("idle");
+  const careRewardGranted = useRef(false);
+
+  function confirmCare() {
+    if (careRewardGranted.current) return;
+    careRewardGranted.current = addDouceurPoints(CARE_POINTS) !== null;
+    setCareStatus(careRewardGranted.current ? "granted" : "error");
+  }
+
+  return (
+    <section aria-labelledby="sos-care-heading" className="flex flex-col gap-3">
+      <h2 id="sos-care-heading" className="text-xl font-extrabold tracking-tight">Gestes de soulagement</h2>
+      <article className="treat-card flex flex-col gap-2 rounded-2xl p-4">
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
+            <Bed size={19} aria-hidden="true" />
+          </span>
+          <h3 className="text-base leading-tight font-extrabold">Posture genoux-poitrine · 2 min</h3>
+        </div>
+        <p className="text-sm leading-snug text-muted-foreground">Sur le dos, ramène doucement tes genoux vers ta poitrine.</p>
+      </article>
+      <Button type="button" variant="secondary" onClick={confirmCare} aria-disabled={careStatus === "granted"}
+        className="treat-press h-auto min-h-14 w-full touch-manipulation justify-start gap-3 rounded-2xl border-2 border-b-4 border-[#c9d8c8] bg-secondary p-4 text-left whitespace-normal text-secondary-foreground aria-disabled:cursor-default aria-disabled:active:translate-y-0">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card">
+          {careStatus === "granted" ? <Check aria-hidden="true" /> : <HeartHandshake aria-hidden="true" />}
+        </span>
+        <span className="flex min-w-0 flex-col gap-1 text-base leading-tight font-extrabold">
+          {careStatus === "granted" ? "Soin enregistré" : "J’ai posé ma bouillotte / pris soin de moi"}
+          <span className="text-xs font-bold">+{CARE_POINTS} Douceur</span>
+        </span>
+      </Button>
+      <div role="status" className={careStatus === "idle" ? "sr-only" : "px-2 text-sm font-semibold text-secondary-foreground"}>
+        {careStatus === "granted" && "Ce geste compte. Tu as gagné 15 Points de Douceur."}
+        {careStatus === "error" && "Les points n’ont pas pu être ajoutés. Tu peux réessayer."}
+      </div>
+    </section>
+  );
+}
+
+export function SosCrisis() {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger className="treat-card treat-press flex min-h-11 shrink-0 touch-manipulation items-center gap-1.5 pr-4 pl-2 text-[#824b42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        <span className="grid size-7 shrink-0 place-items-center rounded-xl bg-accent text-primary" aria-hidden="true"><HeartPulse size={14} /></span>
+        <span className="text-sm leading-tight font-extrabold tracking-tight">SOS Crise</span>
+      </Dialog.Trigger>
+
+      <Dialog.Portal>
+        <Dialog.Viewport className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-background">
+          <Dialog.Popup initialFocus={titleRef} className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-[calc(env(safe-area-inset-top)+1rem)] outline-none min-[375px]:px-5">
+            <header className="flex items-center gap-3">
+              <Dialog.Close render={<Button variant="outline" size="icon-lg" />}
+                aria-label="Fermer le mode SOS" className="treat-press size-12 touch-manipulation rounded-2xl border-2 border-b-4 border-[#e8dacd] bg-[#fffdfa] text-primary">
+                <ArrowLeft className="size-5" aria-hidden="true" />
+              </Dialog.Close>
+              <div className="flex min-w-0 flex-col items-start gap-1">
+                <Dialog.Title render={<h1 />} ref={titleRef} tabIndex={-1} className="text-xl leading-tight font-extrabold tracking-tight outline-none">
+                  Mode SOS Crise
+                </Dialog.Title>
+                <Badge variant="secondary" className="h-auto border-border bg-accent px-2 py-0.5 whitespace-normal text-accent-foreground">Protocole express · 1 min</Badge>
+              </div>
+            </header>
+
+            <BreathingExercise />
+            <ExpressCare />
+
+            <p className="px-1 text-xs leading-snug text-muted-foreground">Si la douleur est nouvelle, très intense ou inquiétante, contacte un·e professionnel·le de santé.</p>
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }
