@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight, Heart, Settings2, ShieldCheck } from "lucide-react";
 import { MedicalReportModal } from "@/components/MedicalReportModal";
+import { ProfileAnalytics } from "@/components/profile-analytics";
 
 const items = [
-  { href: "/journal", label: "Mon journal", emoji: "📔" },
+  { href: "/profil#historique", label: "Mon historique", emoji: "📈" },
   { href: "/programme", label: "Mon programme", emoji: "🌱" },
   { href: "/conseils", label: "Conseils & ressources", emoji: "🫶" },
   { href: "/connexion", label: "Me connecter", emoji: "🔐" },
@@ -13,8 +14,7 @@ export default function ProfilePage() {
   return (
     <div className="px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] min-[380px]:px-5">
       <header className="mb-4">
-        <p className="text-xs font-bold uppercase tracking-[.14em] text-[#825C51]">Ton espace</p>
-        <h1 className="treat-heading mt-1">Mon profil</h1>
+        <h1 className="treat-heading">Mon profil</h1>
       </header>
 
       <section
@@ -24,8 +24,7 @@ export default function ProfilePage() {
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/75 text-3xl">🌷</span>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-[#4e624b]">Bienvenue dans ton espace</p>
-            <h2 id="profile-name" className="mt-0.5 text-xl font-extrabold leading-tight text-[#3f563e]">Camille</h2>
+            <h2 id="profile-name" className="text-xl font-extrabold leading-tight text-[#3f563e]">Camille</h2>
             <p className="mt-1 text-sm leading-snug text-[#4e624b]">Je prends soin de moi, à ma façon.</p>
           </div>
         </div>
@@ -36,6 +35,10 @@ export default function ProfilePage() {
           Modifier mes repères <Settings2 size={16} aria-hidden="true" />
         </Link>
       </section>
+
+      <div id="historique" className="scroll-mt-5">
+        <ProfileAnalytics />
+      </div>
 
       <section className="treat-card mt-5 p-4" aria-labelledby="medical-report-section-title">
         <div className="mb-3">

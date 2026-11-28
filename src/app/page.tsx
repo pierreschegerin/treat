@@ -72,7 +72,7 @@ export default function HomePage() {
 
   function saveCheckin(day: number, entry: CycleEntry) {
     setEarnedCheckinCoins(!cycle.entries[day]);
-    updateCycle({ ...cycle, entries: { ...cycle.entries, [day]: entry } });
+    updateCycle({ ...cycle, entries: { ...cycle.entries, [day]: { ...entry, recordedAt: new Date().toISOString() } } });
     setSheetDay(null);
     setSelectedDayOverride(day);
     setCelebrating(true);
@@ -108,7 +108,7 @@ export default function HomePage() {
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#e7f0e2] text-xl" aria-hidden="true">🌿</span>
         <span className="flex-1">Bouger doucement</span><ChevronRight size={15} className="hidden shrink-0 min-[380px]:block" aria-hidden="true"/>
       </Link>
-      <Link href="/recettes" className="treat-card treat-press flex min-h-19 items-center gap-2 p-2 text-[13px] leading-tight font-extrabold text-[#45362f] min-[380px]:p-2.5 min-[380px]:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#94524d]">
+      <Link href="/nutrition" className="treat-card treat-press flex min-h-19 items-center gap-2 p-2 text-[13px] leading-tight font-extrabold text-[#45362f] min-[380px]:p-2.5 min-[380px]:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#94524d]">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#faedcf] text-xl" aria-hidden="true">🥣</span>
         <span className="flex-1">Une idée à savourer</span><ChevronRight size={15} className="hidden shrink-0 min-[380px]:block" aria-hidden="true"/>
       </Link>

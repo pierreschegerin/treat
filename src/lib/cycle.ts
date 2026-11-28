@@ -5,6 +5,8 @@ export type CycleEntry = {
   /** Optional fields are accepted for locally stored check-ins from newer builds. */
   energy?: number;
   sleepHours?: number;
+  /** Calendar timestamp for accurately plotting new check-ins in profile history. */
+  recordedAt?: string;
 };
 
 export type CycleState = {
