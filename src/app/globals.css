@@ -166,20 +166,20 @@ button.shop-item-action { font-size: .9375rem; line-height: 1.2; font-weight: 80
   .treat-panel-enter .treat-card-list > :nth-child(n+4) { animation-delay: 75ms; }
 }
 
-.sos-breath-circle {
-  display: grid;
-  width: 132px;
-  height: 132px;
-  place-items: center;
-  border: 1px solid #d8b9ad;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 42% 36%, #fff9f4 0%, #f5e4dc 68%, #ead7d1 100%);
-  box-shadow: 0 0 0 12px rgba(239, 222, 214, .38), 0 12px 30px rgba(120, 84, 70, .1);
-  transform: scale(.92);
+.sos-breath-progress {
+  width: clamp(218px, 68vw, 280px);
+  aspect-ratio: 1;
 }
-.sos-breathing { animation: sos-breath 10s linear infinite; }
-@keyframes sos-breath { 0%, 100% { transform: scale(.92); } 40% { transform: scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .sos-breathing { animation: none; } }
+.sos-breath-progress::before {
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 36%, #fffaf6 0%, #f7eae3 72%, #f0dfd7 100%);
+  box-shadow: 0 10px 28px rgba(120, 84, 70, .09);
+  content: "";
+}
+.sos-progress-circle { transition: stroke-dashoffset .2s linear, stroke .25s ease; }
+@media (prefers-reduced-motion: reduce) { .sos-progress-circle { transition: none; } }
 
 @media print {
   @page { size: A4; margin: 12mm; }

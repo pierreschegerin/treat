@@ -37,7 +37,7 @@ export function CycleWheelPath({ currentDay, selectedDay, entries, celebrating, 
         key={day}
         type="button"
         onClick={() => onSelectDay(day)}
-        aria-label={`Jour ${day}, ${phase.name}${today ? ", aujourd'hui" : ""}${checked ? ", check-in enregistré" : ""}${chest ? ", coffre bien-être" : ""}`}
+        aria-label={`Jour ${day}, ${phase.name}${today ? ", aujourd'hui" : ""}${checked ? ", check-in enregistré" : ""}${checked && !chest ? ", étoile bonus de 30 pièces" : ""}${chest ? ", coffre bien-être" : ""}`}
         aria-current={today ? "date" : undefined}
         aria-pressed={selected}
         className={`cycle-node absolute z-10 grid place-items-center rounded-full border-2 border-b-4 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#765A55] focus-visible:ring-offset-2 ${today ? "cycle-node-today" : ""} ${selected ? "cycle-node-selected" : ""}`}

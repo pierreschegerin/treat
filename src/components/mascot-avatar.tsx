@@ -9,15 +9,15 @@ import { fitMascotAccessory, getMascotPose, mascotImageSize } from "@/components
 import { shopCatalog } from "@/lib/shop-catalog";
 
 const aura: Record<ColorId, { glow: string; filter: string }> = {
-  default: { glow: "#F9DDD0", filter: "none" },
-  menthe: { glow: "#8de2af", filter: "hue-rotate(91deg) saturate(1.18)" },
-  lilas: { glow: "#c49cf3", filter: "hue-rotate(227deg) saturate(1.2)" },
-  cobalt: { glow: "#829dff", filter: "hue-rotate(181deg) saturate(1.55)" },
-  or_metallique: { glow: "#ecc45e", filter: "sepia(.38) saturate(1.6) contrast(1.08)" },
-  sauge: { glow: "#BFD7B9", filter: "hue-rotate(60deg) saturate(.88)" },
-  lavande: { glow: "#D8C7E9", filter: "hue-rotate(225deg) saturate(.9)" },
-  peche: { glow: "#FFCDB7", filter: "sepia(.13) saturate(1.16)" },
-  or_doux: { glow: "#F6DC9B", filter: "sepia(.25) saturate(1.12)" },
+  default: { glow: "#fce9df", filter: "saturate(.77) brightness(1.04)" },
+  menthe: { glow: "#d6efdf", filter: "hue-rotate(91deg) saturate(.58) brightness(1.06)" },
+  lilas: { glow: "#eadcf6", filter: "hue-rotate(227deg) saturate(.65) brightness(1.09)" },
+  cobalt: { glow: "#d9e3fa", filter: "hue-rotate(181deg) saturate(.68) brightness(1.09)" },
+  or_metallique: { glow: "#f8ebbf", filter: "sepia(.35) saturate(.74) brightness(1.05)" },
+  sauge: { glow: "#e0ecd9", filter: "hue-rotate(60deg) saturate(.55) brightness(1.06)" },
+  lavande: { glow: "#eee4f6", filter: "hue-rotate(225deg) saturate(.52) brightness(1.08)" },
+  peche: { glow: "#fbe5d8", filter: "sepia(.13) saturate(.68) brightness(1.06)" },
+  or_doux: { glow: "#faf0d1", filter: "sepia(.25) saturate(.62) brightness(1.06)" },
 };
 
 const accessoryClassName = "pointer-events-none absolute h-auto drop-shadow-sm";
@@ -57,7 +57,11 @@ export function MascotAvatar({ expression = 0, className = "w-48" }: { expressio
 
   return (
     <div className={`relative isolate aspect-square shrink-0 ${className}`} role="img" aria-label={label}>
-      <span className="absolute inset-[12%] rounded-full opacity-80 blur-2xl" style={{ backgroundColor: theme.glow }} aria-hidden="true"/>
+      <span
+        className="absolute inset-[12%] rounded-full blur-2xl"
+        style={{ backgroundColor: theme.glow, opacity: equippedColor === "default" ? .8 : .08 }}
+        aria-hidden="true"
+      />
       <div className="absolute inset-0">
         <Image {...imageProps} alt="" style={imageStyle}/>
         {accessories.map(({ id, item, style }) => item

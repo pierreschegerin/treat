@@ -6,36 +6,46 @@ import { HeartPulse, X } from "lucide-react";
 import { TreatMascot } from "@/components/treat-mascot";
 import { addDouceurPoints } from "@/lib/mascot-store";
 
-const SOS_CARE_KEY = "treat-sos-care-v1";
+const SESSION_DURATION = 60;
+const BREATH_CYCLE_DURATION = 10;
+const INHALE_DURATION = 4;
 
 export function SosCrisis() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(60);
-  const [careLogged, setCareLogged] = useState(false);
-  const [careStatus, setCareStatus] = useState("");
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [rewardMessage, setRewardMessage] = useState("");
   const titleRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const startedAt = useRef(0);
+  const rewardGranted = useRef(false);
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;
     startedAt.current = Date.now();
-    setSecondsLeft(60);
-    setCareLogged(false);
-    setCareStatus("");
+    rewardGranted.current = false;
+    setElapsedSeconds(0);
+    setRewardMessage("");
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     titleRef.current?.focus();
 
     const timer = window.setInterval(() => {
-      const remaining = Math.max(0, 60 - Math.floor((Date.now() - startedAt.current) / 1000));
-      setSecondsLeft(remaining);
-      if (remaining === 0) window.clearInterval(timer);
-    }, 250);
+      const elapsed = Math.min(SESSION_DURATION, (Date.now() - startedAt.current) / 1000);
+      setElapsedSeconds(elapsed);
+      if (elapsed >= SESSION_DURATION) {
+        window.clearInterval(timer);
+        if (!rewardGranted.current) {
+          rewardGranted.current = true;
+          setRewardMessage(addDouceurPoints(30) === null
+            ? "Cycle terminé. Les pièces n’ont pas pu être ajoutées."
+            : "Cycle terminé · +30 pièces");
+        }
+      }
+    }, 100);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
       if (event.key !== "Tab") return;
@@ -60,32 +70,21 @@ export function SosCrisis() {
     };
   }, [open]);
 
-  const elapsed = 60 - secondsLeft;
-  const breathingIn = elapsed % 10 < 4;
+  const secondsLeft = Math.max(0, SESSION_DURATION - Math.floor(elapsedSeconds));
+  const isComplete = secondsLeft === 0;
+  const breathElapsed = elapsedSeconds % BREATH_CYCLE_DURATION;
+  const breathingIn = breathElapsed < INHALE_DURATION;
+  const phaseDuration = breathingIn ? INHALE_DURATION : BREATH_CYCLE_DURATION - INHALE_DURATION;
+  const phaseElapsed = isComplete ? phaseDuration : breathingIn ? breathElapsed : breathElapsed - INHALE_DURATION;
+  const phaseSecondsLeft = Math.max(0, Math.ceil(phaseDuration - phaseElapsed));
+  const sessionProgress = Math.min(1, elapsedSeconds / SESSION_DURATION);
+  const phaseLabel = isComplete ? "Cycle terminé" : breathingIn ? "Inspire" : "Expire";
+  const ringCircumference = 2 * Math.PI * 132;
   const timerText = `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, "0")}`;
 
-  function logCare() {
-    if (careLogged) return;
-    const newBalance = addDouceurPoints(15);
-    try {
-      const raw = window.localStorage.getItem(SOS_CARE_KEY);
-      const saved = raw ? JSON.parse(raw) as { points?: number; sessions?: number } : {};
-      window.localStorage.setItem(SOS_CARE_KEY, JSON.stringify({
-        points: (typeof saved.points === "number" ? saved.points : 0) + 15,
-        sessions: (typeof saved.sessions === "number" ? saved.sessions : 0) + 1,
-        lastCareAt: new Date().toISOString(),
-      }));
-      window.dispatchEvent(new Event("treat-sos-care-change"));
-    } catch { /* The care action can still be acknowledged if storage is unavailable. */ }
-    setCareLogged(true);
-    setCareStatus(newBalance === null
-      ? "Geste noté pour cette session. Le solde local est indisponible."
-      : `Geste enregistré · +15 Douceur · solde : ${newBalance} points.`);
-  }
-
   return <>
-    <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-[#d48f7f] bg-[#f3dcd5] px-1.5 text-[11px] font-extrabold text-[#824b42] transition-colors hover:bg-[#efd0c6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e5e50] focus-visible:ring-offset-2">
-      <HeartPulse size={14} aria-hidden="true"/>SOS Crise
+    <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "14px", fontWeight: 800, letterSpacing: "-.035em", lineHeight: 1.1 }} className="treat-card treat-press flex min-h-11 shrink-0 items-center gap-1.5 pl-2 pr-4 text-[13px] min-[380px]:text-sm leading-tight font-extrabold tracking-[-.035em] text-[#824b42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e5e50] focus-visible:ring-offset-2">
+      <span className="grid size-7 shrink-0 place-items-center rounded-xl bg-[#f4e6e1] text-[#89574c]" aria-hidden="true"><HeartPulse size={14}/></span>SOS Crise
     </button>
     {mounted && open && createPortal(
       <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#fbf8f3] text-[#453d38]" role="presentation">
@@ -95,30 +94,33 @@ export function SosCrisis() {
             <button type="button" onClick={() => setOpen(false)} aria-label="Fermer le mode SOS" className="grid size-10 place-items-center rounded-full bg-white text-[#665a54] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9e5e50]"><X size={19}/></button>
           </header>
 
-          <div className="flex flex-1 flex-col justify-center py-3">
+          <div className="flex flex-1 flex-col items-center justify-center py-3">
             <div className="text-center">
               <h1 id="sos-title" ref={titleRef} tabIndex={-1} className="text-[24px] font-extrabold tracking-[-.04em] text-[#463b36] outline-none">On traverse la prochaine minute</h1>
-              <p className="mt-1.5 text-[13px] leading-snug text-[#71645d]">Installe-toi comme tu peux. Tu peux aussi simplement regarder le cercle.</p>
+              <p className="mt-1.5 text-[13px] leading-snug text-[#71645d]">Le minuteur démarre maintenant. Tu peux simplement suivre la respiration.</p>
             </div>
 
-            <div className="mt-3 flex items-center justify-center gap-2" aria-hidden="true"><TreatMascot expression={0} size={58}/><span className="max-w-32 text-left text-[11px] leading-snug text-[#75665e]">Je reste avec toi, sans rien te demander.</span></div>
+            <div className="mt-2 flex items-center justify-center gap-2" aria-hidden="true"><TreatMascot expression={0} size={46}/><span className="max-w-36 text-left text-[11px] leading-snug text-[#75665e]">Je reste avec toi, à ton rythme.</span></div>
 
-            <div className="mt-2 flex flex-col items-center">
-              <div className={`sos-breath-circle ${secondsLeft > 0 ? "sos-breathing" : ""}`} aria-hidden="true"><span className="text-[11px] font-bold text-[#805b51]">{secondsLeft > 0 ? breathingIn ? "Inspire" : "Expire" : "À ton rythme"}</span></div>
-              <p role="timer" aria-live="off" aria-label={`${secondsLeft} secondes restantes`} className="mt-1.5 text-sm font-bold tabular-nums text-[#6a5c56]">{secondsLeft > 0 ? timerText : "Minute terminée"}</p>
-              <p className="mt-0.5 text-[11px] text-[#796d66]">4 s inspire · 6 s expire · sans forcer</p>
+            <div className="mt-1 flex flex-col items-center">
+              <span className="text-[11px] font-semibold text-[#796d66]">Temps restant</span>
+              <p role="timer" aria-live="off" aria-label={`${secondsLeft} secondes restantes`} className="text-[clamp(3.25rem,15vw,5rem)] font-extrabold leading-none tracking-[-.065em] tabular-nums text-[#51413b]">{isComplete ? "0:00" : timerText}</p>
             </div>
 
-            <section className="mt-4 rounded-3xl border border-[#e9ddd2] bg-white p-3.5" aria-labelledby="sos-posture-title">
-              <div className="flex items-start gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-2xl bg-[#e8eee4] text-lg" aria-hidden="true">🧸</span><div><h2 id="sos-posture-title" className="text-[13px] font-extrabold text-[#50443e]">Une position de repos</h2><p className="mt-1 text-[13px] leading-snug text-[#6f625b]">Essaie la posture de l’enfant ou genoux ramenés vers la poitrine pendant 2 minutes, uniquement si c’est confortable. Tu peux changer ou t’arrêter à tout moment.</p></div></div>
-            </section>
-
-            <div className="sos-actions sticky bottom-0 z-10 -mx-1 mt-auto bg-[#fbf8f3] px-1 pt-3 pb-1">
-              <button type="button" onClick={logCare} disabled={careLogged} className="flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-b-4 border-[#a96658] bg-[#c87868] px-4 text-center text-sm font-extrabold text-white transition-colors hover:bg-[#b96c5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89574c] focus-visible:ring-offset-2 disabled:cursor-default disabled:border-[#9e9e88] disabled:bg-[#89977e]">
-                {careLogged ? "Soin noté · +15 Douceur" : "J’ai posé ma bouillotte · +15 Douceur"}
-              </button>
-              <p role="status" className="mt-2 min-h-5 text-center text-xs font-semibold text-[#63715d]">{careLogged ? careStatus : "Un seul appui suffit pour noter ce geste."}</p>
+            <div className="sos-breath-progress relative mt-1 grid shrink-0 place-items-center">
+              <svg className="absolute inset-0 size-full -rotate-90" viewBox="0 0 288 288" aria-hidden="true">
+                <circle cx="144" cy="144" r="132" fill="none" stroke="#eadbd3" strokeWidth="12" />
+                <circle cx="144" cy="144" r="132" fill="none" stroke="#a97162" strokeWidth="12" strokeLinecap="round" strokeDasharray={ringCircumference} strokeDashoffset={ringCircumference * (1 - sessionProgress)} className="sos-progress-circle" />
+              </svg>
+              <div className="flex flex-col items-center text-center">
+                <span className="text-[17px] font-bold text-[#6d554c]">{phaseLabel}</span>
+                <span role="timer" aria-live="off" aria-label={isComplete ? "Cycle terminé" : `${phaseSecondsLeft} secondes pour ${breathingIn ? "inspirer" : "expirer"}`} className="mt-0.5 text-[clamp(3.5rem,17vw,5.25rem)] font-extrabold leading-[.92] tracking-[-.07em] tabular-nums text-[#51413b]">{isComplete ? "✓" : phaseSecondsLeft}</span>
+                {!isComplete && <span className="mt-1 text-[13px] font-semibold text-[#786963]">{phaseSecondsLeft > 1 ? "secondes" : "seconde"}</span>}
+              </div>
             </div>
+
+            <p className="mt-1 text-[11px] font-medium text-[#796d66]">Inspire 4 s · expire 6 s · sans forcer</p>
+            <p role="status" aria-live="polite" className="mt-1 min-h-5 text-center text-xs font-bold text-[#63715d]">{rewardMessage}</p>
           </div>
 
           <p className="pb-1 text-center text-[10px] leading-snug text-[#7a6e67]">Si la douleur est nouvelle, très intense ou inquiétante, contacte un·e professionnel·le de santé.</p>

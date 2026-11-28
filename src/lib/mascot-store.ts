@@ -48,6 +48,7 @@ function earnedTotal() {
 }
 
 function currentItemId(id: unknown) {
+  if (id === "raton") return "chat";
   return id === "bouclier" ? "matcha" : id;
 }
 
@@ -79,7 +80,7 @@ function parseState(raw: string | null, currentEarned: number): MascotState {
       unlockedItems,
       equippedAccessories: [...new Set(accessories.map(currentItemId).filter((id) => isEquipped(id, "accessory")))].slice(0, ACCESSORY_LIMIT) as MascotState["equippedAccessories"],
       equippedColor: isEquipped(saved.equippedColor, "color") ? saved.equippedColor! : "default",
-      equippedPets: [...new Set(pets.filter((id) => isEquipped(id, "pet")))] as PetId[],
+      equippedPets: [...new Set(pets.map(currentItemId).filter((id) => isEquipped(id, "pet")))] as PetId[],
       equippedDance: isEquipped(saved.equippedDance, "dance") ? saved.equippedDance! : null,
     };
   } catch { return initial; }

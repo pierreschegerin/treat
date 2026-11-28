@@ -7,9 +7,9 @@ import { useMascot } from "@/lib/mascot-store";
 
 export function CoinBalance() {
   const { points } = useMascot();
-  return <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#E9D6AA] bg-[#FFF5DB] py-1 pl-1 pr-3 text-[#80531D] max-[360px]:gap-0.5 max-[360px]:pr-2" aria-label={`${points} Points de Douceur disponibles`}>
-    <span className="relative block size-8 overflow-hidden rounded-full max-[360px]:size-6"><Image src="/images/piece.png" alt="" width={42} height={42} className="absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 scale-[1.3]" /></span>
-    <span className="text-sm font-extrabold tabular-nums max-[360px]:text-xs">{points}</span>
+  return <div className="treat-card flex min-h-11 shrink-0 items-center gap-1 px-1.5 py-1 text-[#80531D] max-[360px]:gap-0.5 max-[360px]:px-1" aria-label={`${points} Points de Douceur disponibles`}>
+    <span className="block size-9 shrink-0 max-[360px]:size-8"><Image src="/images/piece.png" alt="" width={42} height={42} className="size-full object-contain" /></span>
+    <span className="pr-1 text-sm font-extrabold tabular-nums max-[360px]:pr-0.5 max-[360px]:text-xs">{points}</span>
   </div>;
 }
 

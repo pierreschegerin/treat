@@ -51,7 +51,7 @@ function VideoCard({ video, earned }: { video: MovementVideo; earned: boolean })
             {video.creator}
           </p>
           <span className={`flex shrink-0 items-center gap-1 rounded-full border py-1 pl-1 pr-2.5 text-xs font-extrabold ${earned ? "border-[#dce7d8] bg-[#eef5eb] text-[#586e5c]" : "border-[#e9d6aa] bg-[#fff5db] text-[#80531d]"}`} aria-label={earned ? `${VIDEO_REWARD} pièces déjà gagnées` : `Gagne ${VIDEO_REWARD} pièces en ouvrant cette vidéo`}>
-            <span className="relative block size-5 overflow-hidden rounded-full"><Image src="/images/piece.png" alt="" width={28} height={28} className="absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 scale-[1.3]" /></span>
+            <span className="block size-6 shrink-0"><Image src="/images/piece.png" alt="" width={28} height={28} className="size-full object-contain" /></span>
             {earned ? `${VIDEO_REWARD} gagnées` : `+${VIDEO_REWARD}`}
           </span>
         </div>

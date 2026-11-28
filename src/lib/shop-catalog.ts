@@ -21,16 +21,16 @@ export const shopCatalog = {
   pet: [
     { id: "pigeon", name: "Pigeon Blasé", price: 50, icon: "🐦", description: "Juge le monde en silence à tes côtés" },
     { id: "grenouille", name: "Grenouille en Bottes", price: 85, icon: "🐸", description: "Toujours prête, même sous la pluie" },
-    { id: "raton", name: "Raton Laveur Chapardeur", price: 125, icon: "🦝", description: "A probablement volé tes snacks" },
+    { id: "chat", name: "Chat de Sieste", price: 125, icon: "🐱", description: "A déjà repéré le meilleur coin pour dormir" },
     { id: "teckel", name: "Teckel Saucisse", price: 170, icon: "🐶", description: "Court sur pattes, max d’attitude" },
     { id: "capybara", name: "Capybara Imperturbable", price: 220, icon: "🐾", description: "Zéro stress, quoi qu’il arrive" },
   ],
   color: [
-    { id: "default", name: "Abricot Original", price: 0, icon: "🍑", swatch: "#ffc388" },
-    { id: "menthe", name: "Menthe Électrique", price: 50, icon: "🌿", swatch: "#8de2af" },
-    { id: "lilas", name: "Lilas Pop", price: 80, icon: "💜", swatch: "#c49cf3" },
-    { id: "cobalt", name: "Bleu Cobalt", price: 110, icon: "💙", swatch: "#5379e8" },
-    { id: "or_metallique", name: "Or Métallique", price: 150, icon: "✨", swatch: "#e5b64f" },
+    { id: "default", name: "Abricot Original", price: 0, icon: "🍑", swatch: "#f8d5b6" },
+    { id: "menthe", name: "Menthe Électrique", price: 50, icon: "🌿", swatch: "#c7e7d4" },
+    { id: "lilas", name: "Lilas Pop", price: 80, icon: "💜", swatch: "#dfc9f1" },
+    { id: "cobalt", name: "Bleu Cobalt", price: 110, icon: "💙", swatch: "#c4d5f2" },
+    { id: "or_metallique", name: "Or Métallique", price: 150, icon: "✨", swatch: "#f1dfaa" },
   ],
   dance: [
     { id: "hochement", name: "Hochement de Tête", price: 60, icon: "🙂‍↕️" },

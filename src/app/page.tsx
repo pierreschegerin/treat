@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Gift, Sparkles, UserRound } from "lucide-react";
+import { ArrowRight, ChevronRight, Gift, Sparkles, Star } from "lucide-react";
 import { CycleCheckinSheet } from "@/components/cycle-checkin-sheet";
 import { CycleWheelPath } from "@/components/cycle-wheel-path";
 import { CoinBalance } from "@/components/coin-ui";
@@ -82,18 +82,18 @@ export default function HomePage() {
 
   const closeSheet = useCallback(() => setSheetDay(null), []);
   const currentPhase = getPhase(cycle.currentDay);
-  const checkedCount = Object.keys(cycle.entries).length;
   const insight = getTreatInsight(selectedDay, cycle.entries);
 
   return <div className="cycle-dashboard px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.1rem)]">
     <header>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1"><div className="justify-self-start"><CoinBalance/></div><h1 className="min-w-0 truncate text-center text-[clamp(12px,3.5vw,16px)] font-extrabold tracking-[-.055em] text-[#45362f]">Bonjour <span className="hidden min-[360px]:inline">Camille </span><span aria-hidden="true">☀️</span></h1><div className="flex items-center gap-1"><Link href="/profil" aria-label="Mon espace" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E8EEE4] text-[#526B4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#765A55]"><UserRound size={18}/></Link><SosCrisis/></div></div>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1"><div className="justify-self-start"><CoinBalance/></div><h1 className="min-w-0 truncate text-center text-[clamp(12px,3.5vw,16px)] font-extrabold tracking-[-.055em] text-[#45362f]">Treat</h1><div className="flex items-center gap-1"><SosCrisis/></div></div>
     </header>
 
-    <section className="treat-hero relative mt-5 py-3.5" aria-labelledby="wheel-heading">
-      <div className="flex items-center justify-between gap-2 px-3"><div><h2 id="wheel-heading" className="text-lg leading-tight min-[380px]:text-xl font-extrabold tracking-[-.035em] text-[#45362f]">Le tour de ton cycle</h2><p className="mt-0.5 text-[12px] text-[#6A645F]">28 jours à explorer librement</p></div><span className="flex shrink-0 items-center gap-1 rounded-full border border-[#e8cda9] bg-[#fff7e5] px-2 py-1 text-[11px] font-extrabold text-[#795121]"><span aria-hidden="true">★</span> {checkedCount} étoiles</span></div>
+    <section className="relative mt-5" aria-labelledby="wheel-heading">
+      <h2 id="wheel-heading" className="text-lg leading-tight min-[380px]:text-xl font-extrabold tracking-[-.035em] text-[#45362f]">Le tour de ton cycle</h2>
+      <p className="mt-0.5 text-[12px] text-[#6A645F]">28 jours à explorer librement</p>
       <CycleWheelPath currentDay={cycle.currentDay} selectedDay={selectedDay} entries={cycle.entries} celebrating={celebrating} onSelectDay={selectDay} onCheckin={() => setSheetDay(cycle.currentDay)} />
-      <div className="mx-2 mt-1 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[11px] font-semibold text-[#68554d]"><span className="size-2 rounded-full bg-[#C87868]"/>Check-in fait <span className="ml-2 size-2 rounded-full bg-[#E8DDD3]"/>À découvrir <Gift size={12} className="ml-2 text-[#7E6030]"/>Coffre</div>
+      <div className="mx-2 mt-1 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[11px] font-semibold text-[#68554d]"><span className="inline-flex items-center gap-1"><Star size={12} className="text-[#A57831]" fill="currentColor" aria-hidden="true"/>Étoile · +30 pièces</span><span className="ml-2 size-2 rounded-full bg-[#E8DDD3]"/>À découvrir <Gift size={12} className="ml-2 text-[#7E6030]"/>Coffre</div>
     </section>
 
     <section className="mt-4" aria-live="polite">
