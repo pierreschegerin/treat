@@ -133,7 +133,6 @@ export default function EndometriosisHubPage() {
           <CoinBalance />
         </div>
         <h1 className="treat-heading leading-tight">Comprendre &amp; Vivre avec l&apos;Endo</h1>
-        <p className="text-sm leading-snug font-semibold text-[#68554d]">Mouvements doux, actualités scientifiques et repères fiables</p>
       </header>
 
       <TreatTabs
