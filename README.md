@@ -2,7 +2,7 @@
 
 **L'application mobile qui transforme la gestion de l'endométriose en un accompagnement bienveillant, visuel et motivant.**
 
-*Projet conçu et développé en 54h dans le cadre du Startup Weekend Grenoble (Novembre 2026).*
+*Projet conçu et développé en équipe de 6 en 54h lors du Startup Weekend Grenoble (Novembre 2026).*
 
 ---
 
