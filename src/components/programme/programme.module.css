@@ -51,46 +51,44 @@
 .status svg { color: #ad462f; fill: #f4ac72; }
 
 .banner {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.5rem;
-  align-items: stretch;
+  align-content: center;
+  gap: .28rem;
   min-height: 5.4rem;
+  padding: .75rem .9rem .8rem;
   border: 2px solid var(--border);
   border-bottom-width: 4px;
-  background: var(--color-treat-cream);
+  background: var(--card);
   color: var(--programme-ink);
 }
 
-.banner > div { align-self: center; padding: .75rem .75rem .8rem .9rem; }
-
-.banner p {
-  color: var(--chapter-ink);
-  font-size: .67rem;
-  line-height: 1.1;
-  font-weight: 850;
-  letter-spacing: .085em;
-  text-transform: uppercase;
-}
-
-.banner h2 {
-  margin-top: .28rem;
-  font-size: clamp(1.1rem, 4.75vw, 1.35rem);
-  font-weight: 845;
+.banner :is(p, h2) {
   letter-spacing: -.027em;
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
 
-.banner button {
-  display: grid;
-  place-items: center;
-  border-left: 2px solid var(--border);
-  border-radius: 0 calc(var(--radius) * 2) calc(var(--radius) * 2) 0;
-  color: var(--chapter-ink);
-  background: var(--chapter-paper);
+.banner p {
+  font-size: .9375rem;
+  font-weight: 550;
 }
 
-.banner button:hover { background: color-mix(in srgb, var(--chapter-accent) 30%, var(--chapter-paper)); }
+.banner h2 {
+  font-size: clamp(1.1rem, 4.75vw, 1.35rem);
+  font-weight: 845;
+}
+
+.bannerTrigger {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .banner:hover { background: var(--button-surface-hover); }
+}
 
 .block { padding-block: 1.3rem 0; }
 .block + .block { border-top: 1px solid var(--border); }
@@ -221,7 +219,7 @@
   white-space: nowrap;
   padding: .24rem .48rem;
   color: var(--programme-copy);
-  background: var(--color-treat-cream);
+  background: var(--card);
   font-size: .7rem;
   font-weight: 850;
   letter-spacing: .025em;
@@ -335,7 +333,7 @@
   bottom: calc(5.75rem + env(safe-area-inset-bottom));
   border: 2px solid var(--border);
   border-bottom-width: 4px;
-  background: var(--color-treat-cream);
+  background: var(--card);
   color: var(--programme-ink);
 }
 
@@ -389,7 +387,7 @@
   transform: translate(-50%, -50%);
   border: 2px solid var(--border);
   border-bottom-width: 4px;
-  background: var(--color-treat-cream);
+  background: var(--card);
   padding: 1.25rem;
   box-shadow: 0 1rem 3rem #3a1d283a;
 }
@@ -409,7 +407,7 @@
   border-bottom-width: 4px;
   border-radius: calc(var(--radius) * 1.8);
   padding: 0;
-  background: var(--color-treat-cream);
+  background: var(--card);
   color: var(--programme-ink);
 }
 
@@ -497,7 +495,7 @@
   border: 2px solid var(--border);
   border-bottom-width: 4px;
   border-radius: calc(var(--radius) * 2.2);
-  background: var(--color-treat-cream);
+  background: var(--card);
 }
 
 .reading, .mythCard {
@@ -548,11 +546,11 @@
 .choiceTile, .zoneGrid button, .wheel button, .plateControls button, .pills button, .option {
   min-width: 0;
   min-height: 2.75rem;
-  background: var(--color-treat-cream);
+  background: var(--card);
   color: var(--programme-ink);
 }
 .choiceTile:hover, .zoneGrid button:hover, .wheel button:hover, .plateControls button:hover, .pills button:hover, .option:hover,
-.fiche summary:hover { background: color-mix(in srgb, var(--color-treat-cream) 80%, var(--chapter-accent)); }
+.fiche summary:hover { background: color-mix(in srgb, var(--card) 80%, var(--chapter-accent)); }
 .choiceTile[aria-pressed="true"], .zoneGrid button[aria-pressed="true"], .wheel button[aria-pressed="true"],
 .plateControls button[aria-pressed="true"], .pills button[aria-pressed="true"] {
   background: var(--chapter-paper);
@@ -750,7 +748,7 @@
 .pills button { border-radius: 1.25rem; }
 
 .note { padding: .65rem .75rem; color: var(--programme-copy); font-size: .85rem; line-height: 1.4; }
-.timeline, .notes { padding: .7rem .75rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--color-treat-cream); }
+.timeline, .notes { padding: .7rem .75rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
 .timeline li { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); align-items: center; gap: .15rem .5rem; padding-block: .32rem; font-size: .8rem; }
 .timeline meter { width: 100%; accent-color: var(--chapter-ink); }
 .timeline small { grid-column: 2; color: var(--programme-copy); line-height: 1.3; }
@@ -803,7 +801,7 @@
   justify-content: center;
   gap: .4rem;
   padding: .45rem .65rem;
-  background: var(--color-treat-cream);
+  background: var(--card);
   color: var(--programme-ink);
   font-size: .96rem;
 }
@@ -847,7 +845,7 @@
 .completionBadges > li > svg { color: var(--chapter-ink); fill: var(--chapter-paper); }
 .completionBadges strong { color: var(--programme-ink); font-size: .91rem; font-weight: 850; }
 .trophyBadge, .trophyButton { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-size: .81rem; }
-.trophyButton { min-height: 2.9rem; padding: .3rem .5rem; background: var(--color-treat-cream); }
+.trophyButton { min-height: 2.9rem; padding: .3rem .5rem; background: var(--card); }
 
 @media (max-width: 350px) {
   .stopLink { width: 4.5rem; height: 4.5rem; }

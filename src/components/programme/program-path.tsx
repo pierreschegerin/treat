@@ -110,15 +110,16 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
           <Flame size={16} aria-hidden="true" />
           <span>{streak} jour{streak <= 1 ? "" : "s"} de série</span>
         </p>
-        <div className={styles.banner + " rounded-3xl"} style={theme(activeBlock)}>
-          <div>
-            <p>Chapitre {activeBlock.number} · Semaine {activeWeek.number}</p>
-            <h2>{activeWeek.title}</h2>
-          </div>
-          <button type="button" aria-haspopup="dialog" aria-label={`Signal pédagogique de la semaine ${activeWeek.number}`}
-            onClick={(event) => openOverlay({ type: "signal", week: activeWeek, block: activeBlock }, event.currentTarget)}>
-            <BookOpen size={23} strokeWidth={2.3} aria-hidden="true" />
-          </button>
+        <div className={styles.banner + " rounded-3xl"}>
+          <p>Chapitre {activeBlock.number} · Semaine {activeWeek.number}</p>
+          <h2>{activeWeek.title}</h2>
+          <button
+            className={styles.bannerTrigger}
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={'Signal pédagogique de la semaine ' + activeWeek.number}
+            onClick={(event) => openOverlay({ type: "signal", week: activeWeek, block: activeBlock }, event.currentTarget)}
+          />
         </div>
       </header>
 
