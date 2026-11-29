@@ -141,7 +141,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
                 <div className={styles.trail}>
                   <div className={styles.guide} style={{ "--guide-x": mirror > 0 ? "17%" : "83%" } as CSSProperties}>
                     <div className={styles.guideHalo}>
-                      <MascotAvatar mood={week.mascot} size="100%" plain paper decorative eager={week.number === 1} className="mascot-float" />
+                      <MascotAvatar mood={week.mascot} size="100%" plain decorative eager={week.number === 1} className="mascot-float" />
                     </div>
                     <span className={styles.stars} aria-label={`${mastery} étoiles de maîtrise sur 3`} role="img">
                       {[0, 1, 2].map((index) => <Star key={index} size={15} data-filled={index < mastery} aria-hidden="true" />)}
@@ -192,7 +192,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
             {overlay.type === "signal" ? (
               <div style={theme(overlay.block)}>
                 <Dialog.Close className={styles.close} aria-label="Fermer le carnet"><X size={21} aria-hidden="true" /></Dialog.Close>
-                <MascotAvatar mood={overlay.week.mascot} size={91} plain paper decorative eager />
+                <MascotAvatar mood={overlay.week.mascot} size={91} plain decorative eager />
                 <Dialog.Title className={styles.signalTitle}>Signal pédagogique de la semaine</Dialog.Title>
                 <p className={styles.signalWeek}>Semaine {overlay.week.number} · {overlay.week.title}</p>
                 <Dialog.Description className={styles.quote}>« {overlay.week.signal} »</Dialog.Description>

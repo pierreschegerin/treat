@@ -274,7 +274,6 @@
   gap: .22rem;
   width: clamp(66px, 22%, 100px);
   transform: translateX(-50%);
-  mix-blend-mode: multiply;
 }
 
 .guideHalo {
@@ -283,7 +282,6 @@
   background: radial-gradient(ellipse at 50% 85%, var(--chapter-paper) 0 43%, transparent 70%);
 }
 
-.guideHalo img { filter: brightness(1.05); }
 .stars { display: flex; gap: .2rem; color: #9d886c; }
 .stars svg { fill: var(--color-treat-cream); }
 .stars svg[data-filled="true"] { fill: #ffd177; color: #a76c2d; }
@@ -506,10 +504,6 @@
   text-align: center;
 }
 .reading { margin-top: .95rem; }
-.reading > span, .mythCard > span, .mascotStage > span {
-  mix-blend-mode: multiply;
-}
-.reading img, .mythCard img, .signal img, .celebration img { filter: brightness(1.05); }
 .mythCard p { font-weight: 750; font-size: .96rem; line-height: 1.4; }
 .mythCard p > svg { display: inline-block; margin-right: .38rem; color: var(--chapter-ink); vertical-align: text-bottom; }
 .keywords { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }

@@ -1,17 +1,19 @@
 export const BODY_MAP_MODULE = "1.1";
+export const BODY_MAP_WIDTH = 396;
+export const BODY_MAP_HEIGHT = 576;
 
 export const bodyZones = [
-  { id: "tete", label: "Tête / migraine", side: "front", x: 110, y: 24 },
-  { id: "poitrine", label: "Poitrine / tensions", side: "front", x: 89, y: 71 },
-  { id: "abdomen", label: "Ventre / ballonnements", side: "front", x: 131, y: 96 },
-  { id: "bassin", label: "Bas-ventre / utérus et ovaires", side: "front", x: 95, y: 123 },
-  { id: "hanches", label: "Aine / hanches", side: "front", x: 135, y: 149 },
-  { id: "jambes", label: "Jambes / lourdeur", side: "front", x: 94, y: 204 },
-  { id: "nuque", label: "Nuque et épaules", side: "back", x: 110, y: 61 },
-  { id: "dos-milieu", label: "Milieu du dos", side: "back", x: 87, y: 92 },
-  { id: "dos", label: "Bas du dos / lombaires", side: "back", x: 132, y: 111 },
-  { id: "sacrum", label: "Bassin / sacrum", side: "back", x: 99, y: 142 },
-  { id: "cuisses", label: "Arrière des cuisses / sciatique", side: "back", x: 127, y: 182 },
+  { id: "tete", label: "Tête / migraine", side: "front", x: 198, y: 48 },
+  { id: "poitrine", label: "Poitrine / tensions", side: "front", x: 170, y: 163 },
+  { id: "abdomen", label: "Ventre / ballonnements", side: "front", x: 226, y: 230 },
+  { id: "bassin", label: "Bas-ventre / utérus et ovaires", side: "front", x: 174, y: 278 },
+  { id: "hanches", label: "Aine / hanches", side: "front", x: 241, y: 314 },
+  { id: "jambes", label: "Jambes / lourdeur", side: "front", x: 220, y: 425 },
+  { id: "nuque", label: "Nuque et épaules", side: "back", x: 198, y: 112 },
+  { id: "dos-milieu", label: "Milieu du dos", side: "back", x: 176, y: 180 },
+  { id: "dos", label: "Bas du dos / lombaires", side: "back", x: 222, y: 242 },
+  { id: "sacrum", label: "Bassin / sacrum", side: "back", x: 183, y: 302 },
+  { id: "cuisses", label: "Arrière des cuisses / sciatique", side: "back", x: 224, y: 377 },
 ] as const;
 
 const previousZones = [

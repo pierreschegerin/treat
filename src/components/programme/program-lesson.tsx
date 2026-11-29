@@ -124,7 +124,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
         {finished ? (
           <section className={styles.celebration}>
             <div className={styles.mascotStage}>
-              <MascotAvatar mood="celebrate" size={148} celebration={trophyWon ? 2 : 1} plain paper decorative eager />
+              <MascotAvatar mood="celebrate" size={148} celebration={trophyWon ? 2 : 1} plain decorative eager />
             </div>
             <h1 ref={title} tabIndex={-1}>Module terminé !</h1>
             <CompletionBadges earned={earned} stars={stars} newStar={newStar} />
@@ -138,7 +138,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
             <h1 ref={title} tabIndex={-1}>{step.title}</h1>
             {step.text && choiceStep?.layout !== "myth" && <p className={styles.lead}>{step.text}</p>}
             {step.type === "read" && <div className={styles.reading}>
-              <MascotAvatar mood={week.mascot} size={112} plain paper decorative showDecorations />
+              <MascotAvatar mood={week.mascot} size={112} plain decorative showDecorations />
               <ul className={styles.keywords}>{step.points.map((point) => <li key={point}>{point}</li>)}</ul>
             </div>}
             {choiceStep && <ChoiceActivity step={choiceStep} selected={selected[index]} choose={(option) => {
@@ -166,7 +166,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
         )}
       </div>
 
-      <footer className={styles.lessonFooter}>
+      <footer className={styles.lessonFooter + (isBodyMap && !finished ? " " + mapStyles.footer : "")}>
         <p role="status" className={error ? styles.error : "sr-only"}>{error}</p>
         <div aria-live="polite" className={verdict ? styles.feedback : "sr-only"} data-review={verdict?.correct === false}>
           {verdict && <>
@@ -217,7 +217,7 @@ function ChoiceActivity({ step, selected, choose }: {
   return (
     <div className={styles.choiceActivity}>
       {step.layout === "myth" && <div className={styles.mythCard}>
-        <MascotAvatar mood="idea" size={112} plain paper decorative showDecorations />
+        <MascotAvatar mood="idea" size={112} plain decorative showDecorations />
         <p><Illustration size={18} aria-hidden="true" />{step.text}</p>
       </div>}
       <div className={step.layout === "quiz" ? styles.quizOptions : styles.splitOptions} role="group" aria-label={step.title}>

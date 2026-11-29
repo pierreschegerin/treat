@@ -30,13 +30,9 @@
 .figure {
   position: relative;
   width: min(100%, 13.75rem);
-  aspect-ratio: 220 / 256;
   margin: .3rem auto;
 }
-.figure > svg { display: block; width: 100%; height: 100%; }
-.shadow { fill: #e9d5c4; }
-.shape { fill: #f3c6bb; stroke: #a35f61; stroke-width: 1.7; stroke-linejoin: round; }
-.lines { fill: none; stroke: #a86b68; stroke-width: 1.45; stroke-linecap: round; }
+.figure > img { display: block; width: 100%; height: auto; }
 
 .point {
   position: absolute;
@@ -93,7 +89,6 @@
 .intensityHeader { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .intensityHeader strong { font-size: .86rem; line-height: 1.15; }
 .intensityHeader span { font-size: .77rem; }
-.intensityHeader img { filter: brightness(1.06); }
 .score { font-size: 1.6rem; font-weight: 850; line-height: 1.05; }
 .score small { font-size: .84rem; }
 .intensity input {
@@ -139,9 +134,20 @@
   flex-wrap: wrap;
 }
 .validate:not(:disabled) {
-  background: #e87a7a;
-  border-color: #a94f57;
-  color: #2d241e;
+  background: var(--accent);
+  border-color: var(--coral);
+  color: var(--primary);
 }
-.validate:not(:disabled):hover { background: #df7073; }
+.validate:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--coral));
+}
+.validate > span {
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 75%, var(--card));
+  color: var(--primary);
+}
+footer.footer {
+  border-top-color: color-mix(in srgb, var(--coral) 50%, var(--border));
+  background: color-mix(in srgb, var(--accent) 36%, var(--background));
+}
 .hint { color: #684b42; font-size: .79rem; text-align: center; }
