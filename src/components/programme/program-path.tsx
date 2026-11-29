@@ -10,7 +10,7 @@ import {
 import { CoinBalance, RewardBadge } from "@/components/coin-ui";
 import { FloatingSparkles } from "@/components/floating-sparkles";
 import { MascotAvatar } from "@/components/mascot-avatar";
-import { claimProgramReward, moduleCompleted, rewardAvailable, useProgramActions, useStreak } from "@/lib/program-progress";
+import { claimProgramReward, moduleCompleted, rewardAvailable, useProgramActions } from "@/lib/program-progress";
 import type { ModuleId, ProgramBlock, ProgramModule, ProgramReward, ProgramWeek } from "@/data/programData";
 import styles from "./programme.module.css";
 
@@ -31,7 +31,6 @@ function theme(block: PathBlock): CSSProperties {
 
 export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
   const actions = useProgramActions();
-  const streak = useStreak();
   const sequence = blocks.flatMap(({ weeks }) => weeks.flatMap(({ modules }) => modules.map(({ id }) => id)));
   const next = sequence.find((id) => !moduleCompleted(id, actions));
   const [currentWeek, setCurrentWeek] = useState(1);
@@ -108,7 +107,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
         </div>
         <p className={styles.status}>
           <Flame size={16} aria-hidden="true" />
-          <span>{streak} jour{streak <= 1 ? "" : "s"} de série</span>
+          <span>2 jours de série</span>
         </p>
         <div className={styles.banner + " rounded-3xl"}>
           <p>Chapitre {activeBlock.number} · Semaine {activeWeek.number}</p>
