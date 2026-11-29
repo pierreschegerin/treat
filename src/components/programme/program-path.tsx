@@ -34,7 +34,6 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
   const streak = useStreak();
   const sequence = blocks.flatMap(({ weeks }) => weeks.flatMap(({ modules }) => modules.map(({ id }) => id)));
   const next = sequence.find((id) => !moduleCompleted(id, actions));
-  const total = sequence.filter((id) => moduleCompleted(id, actions)).length;
   const [currentWeek, setCurrentWeek] = useState(1);
   const [showJump, setShowJump] = useState(false);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
@@ -95,16 +94,13 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
     <div ref={root} className={`${styles.path} relative isolate bg-background`}>
       <header ref={header} className={`${styles.sticky} z-30 bg-background px-5`}>
         <div className={styles.masthead}>
-          <div>
-            <h1>Programme</h1>
-            <p>Endométriose post-diagnostic</p>
-          </div>
+          <h1>Programme</h1>
           <CoinBalance />
         </div>
-        <div className={styles.status}>
-          <span><Flame size={16} aria-hidden="true" /> {streak} jour{streak <= 1 ? "" : "s"} de série</span>
-          <span>{total} sur {sequence.length} modules</span>
-        </div>
+        <p className={styles.status}>
+          <Flame size={16} aria-hidden="true" />
+          <span>{streak} jour{streak <= 1 ? "" : "s"} de série</span>
+        </p>
         <div className={styles.banner} style={theme(activeBlock)}>
           <div>
             <p>Chapitre {activeBlock.number} · Semaine {activeWeek.number}</p>
@@ -119,9 +115,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
 
       {blocks.map((block) => (
         <section key={block.number} style={theme(block)} aria-labelledby={`chapitre-${block.number}`} className={`${styles.block} px-5`}>
-          <div className={styles.blockHeading}>
-            <h2 id={`chapitre-${block.number}`}>{block.title}</h2>
-          </div>
+          <h2 id={`chapitre-${block.number}`} className={styles.blockHeading}>{block.title}</h2>
           {block.weeks.map((week) => {
             const explored = week.modules.filter(({ id }) => moduleCompleted(id, actions)).length;
             const mastery = Math.floor(explored * 3 / week.modules.length);
