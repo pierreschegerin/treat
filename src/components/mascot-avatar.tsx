@@ -6,7 +6,7 @@ import { MascotAccessory, MascotPet } from "@/components/mascot-artwork";
 import { FloatingSparkles } from "@/components/floating-sparkles";
 import { withBasePath } from "@/lib/assets";
 import { getMascotIllustration, mascotIllustrations, type MascotIllustration, type MascotMood } from "@/lib/mascot-moods";
-import { fitMascotAccessory } from "@/components/mascot-fitting";
+import { fitMascotAccessory, mascotAccessoryLayer } from "@/components/mascot-fitting";
 import { useMascot, type ColorId, type LegacyAccessoryId } from "@/lib/mascot-store";
 import { shopCatalog } from "@/lib/shop-catalog";
 
@@ -92,7 +92,7 @@ function EquippedMascot(props: PortraitProps) {
   const { illustration } = props;
   const { equippedAccessories, equippedColor, equippedPets } = useMascot();
   const color = shopCatalog.color.find(({ id }) => id === equippedColor) ?? shopCatalog.color[0];
-  const accessories = equippedAccessories.toSorted((a, b) => Number(b === "casque") - Number(a === "casque"));
+  const accessories = equippedAccessories.toSorted((a, b) => mascotAccessoryLayer(a) - mascotAccessoryLayer(b));
   const pets = shopCatalog.pet.filter(({ id }) => equippedPets.includes(id));
   const label = ["Compagnon Treat", color.name, ...accessories.map((id) => shopCatalog.accessory.find((item) => item.id === id)?.name), ...pets.map(({ name }) => name)]
     .filter(Boolean).join(", ");
