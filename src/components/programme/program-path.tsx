@@ -7,17 +7,17 @@ import {
   ArrowDown, BookOpen, CalendarDays, Check, ChevronRight, CircleHelp, Flame, Footprints, Gamepad2,
   LockKeyhole, MapPinned, NotebookPen, Star, Trophy, X,
 } from "lucide-react";
-import { CoinBalance, RewardBadge } from "@/components/coin-ui";
+import { CoinBalance, DouceurCoin, RewardBadge } from "@/components/coin-ui";
 import { FloatingSparkles } from "@/components/floating-sparkles";
 import { MascotAvatar } from "@/components/mascot-avatar";
-import { claimProgramReward, moduleCompleted, rewardAvailable, useProgramActions } from "@/lib/program-progress";
+import { claimProgramReward, earnedModuleReward, moduleCompleted, moduleRewardAmount, rewardAvailable, useProgramActions } from "@/lib/program-progress";
 import type { ModuleId, ProgramBlock, ProgramModule, ProgramReward, ProgramWeek } from "@/data/programData";
 import styles from "./programme.module.css";
 
 type PathModule = Omit<ProgramModule, "steps">;
 type PathWeek = Omit<ProgramWeek, "modules"> & { modules: PathModule[] };
-type PathBlock = Omit<ProgramBlock, "weeks"> & { weeks: PathWeek[] };
-type Overlay = { type: "module"; module: PathModule } | { type: "signal"; week: PathWeek; block: PathBlock };
+export type ProgramPathBlock = Omit<ProgramBlock, "weeks"> & { weeks: PathWeek[] };
+type Overlay = { type: "module"; module: PathModule } | { type: "signal"; week: PathWeek; block: ProgramPathBlock };
 
 const Lesson = lazy(() => import("./program-lesson").then(({ ProgramLesson }) => ({ default: ProgramLesson })));
 const moduleIcons = {
@@ -25,11 +25,14 @@ const moduleIcons = {
 };
 const twists = [0, 19, 0, -18, 0];
 
-function theme(block: PathBlock): CSSProperties {
+function theme(block: ProgramPathBlock): CSSProperties {
   return { "--chapter-accent": block.color, "--chapter-paper": block.light, "--chapter-ink": block.dark } as CSSProperties;
 }
 
-export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
+export function ProgramPath({ blocks, onChangeOffer }: {
+  blocks: ProgramPathBlock[];
+  onChangeOffer?: (trigger: HTMLButtonElement) => void;
+}) {
   const actions = useProgramActions();
   const sequence = blocks.flatMap(({ weeks }) => weeks.flatMap(({ modules }) => modules.map(({ id }) => id)));
   const next = sequence.find((id) => !moduleCompleted(id, actions));
@@ -102,13 +105,24 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
     <div ref={root} className={`${styles.path} relative isolate bg-background`}>
       <header ref={header} className={`${styles.sticky} z-30 bg-background px-5`}>
         <div className={styles.masthead}>
-          <h1>Programme</h1>
+          <h1 id="programme-title" tabIndex={-1}>Programme</h1>
           <CoinBalance />
         </div>
-        <p className={styles.status}>
-          <Flame size={16} aria-hidden="true" />
-          <span>2 jours de série</span>
-        </p>
+        <div className={styles.status}>
+          <span className="flex min-w-0 items-center gap-1">
+            <Flame size={16} aria-hidden="true" />
+            <span>2 jours de série</span>
+          </span>
+          {onChangeOffer && (
+            <button
+              type="button"
+              className="ml-auto rounded-lg px-2 py-1 text-[11px] font-bold text-[#89574c] underline decoration-[#d7a49a] underline-offset-2 transition-colors hover:bg-[#f7efe1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#89574c]"
+              onClick={(event) => onChangeOffer(event.currentTarget)}
+            >
+              Changer d’offre / Re-verrouiller
+            </button>
+          )}
+        </div>
         <div className={styles.banner + " rounded-3xl"}>
           <p>Chapitre {activeBlock.number} · Semaine {activeWeek.number}</p>
           <h2>{activeWeek.title}</h2>
@@ -160,7 +174,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
                           {"amount" in step ? (
                             <RewardStop reward={step} sequence={sequence} actions={actions} announce={setRewardMessage} />
                           ) : (
-                            <ModuleStop module={step} state={moduleCompleted(step.id, actions) ? "done" : step.id === next ? "current" : "future"}
+                            <ModuleStop module={step} earned={earnedModuleReward(step.id, actions)} state={moduleCompleted(step.id, actions) ? "done" : step.id === next ? "current" : "future"}
                               onOpen={() => openOverlay({ type: "module", module: step }, document.getElementById(`niveau-${step.id}`))} />
                           )}
                         </li>
@@ -223,22 +237,30 @@ function focusLevel(id: ModuleId) {
   level?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
 
-function ModuleStop({ module, state, onOpen }: { module: PathModule; state: "done" | "current" | "future"; onOpen: () => void }) {
+function ModuleStop({ module, earned, state, onOpen }: { module: PathModule; earned: number; state: "done" | "current" | "future"; onOpen: () => void }) {
   const Icon = moduleIcons[module.format];
   const label = state === "done" ? "Terminé" : state === "current" ? "Prochain module" : "Aperçu libre";
+  const amount = earned || moduleRewardAmount(module.id);
+  const rewardLabel = earned ? `${amount} pièces déjà gagnées` : `+${amount} pièces`;
   return (
     <Link href={`/programme/modules/${module.id.replace(".", "-")}`} prefetch={false} id={`niveau-${module.id}`}
-      aria-haspopup="dialog" aria-label={`${module.title}, ${module.minutes} min, ${label}`} aria-current={state === "current" ? "step" : undefined}
+      aria-haspopup="dialog" aria-label={`${module.title}, ${module.minutes} min, ${label}, ${rewardLabel}`} aria-current={state === "current" ? "step" : undefined}
       onNavigate={(event) => { event.preventDefault(); onOpen(); }} className={styles.stopLink} data-state={state}>
       <span className={styles.node}>
         <Icon size={32} strokeWidth={2.5} aria-hidden="true" />
         {state === "done" && <span className={styles.check}><Check size={13} strokeWidth={3} aria-hidden="true" /></span>}
         {state === "future" && <span className={styles.lock}><LockKeyhole size={11} aria-hidden="true" /></span>}
-        {state === "current" && <span className={`${styles.start} treat-choice absolute -top-9 left-1/2 z-10 -translate-x-1/2 font-bold`}>Commencer <ChevronRight size={14} aria-hidden="true" /></span>}
+        {state === "current" && <span className={`${styles.start} treat-choice absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 font-bold`}>Commencer <ChevronRight size={14} aria-hidden="true" /></span>}
       </span>
       <span className={styles.stopText}>
         <strong>{module.shortTitle ?? module.title}</strong>
         <small>{state === "future" ? "Aperçu · " : ""}{module.minutes} min</small>
+        <span aria-hidden="true" data-module-reward className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E6D8C3] px-2.5 py-0.5 text-xs font-extrabold shadow-xs ${earned
+          ? "bg-[#F7EFE1] text-[#78645A]"
+          : "bg-[#FFF6E4] text-[#B87D28]"}`}>
+          <DouceurCoin size={14} />
+          +{amount}{earned > 0 && <Check size={12} strokeWidth={3} />}
+        </span>
       </span>
     </Link>
   );

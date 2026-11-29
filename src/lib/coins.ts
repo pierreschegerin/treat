@@ -1,6 +1,6 @@
 export const WATCHED_VIDEOS_KEY = "treat-watched-videos-v1";
 export const VIDEO_REWARD = 10;
-export const MODULE_REWARD = 15;
+export const MODULE_REWARD = 10;
 export const CHECKIN_REWARD = 15;
 export const COMPLETED_ACTIONS_KEY = "treat-completed-actions-v1";
 

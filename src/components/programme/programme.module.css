@@ -39,6 +39,7 @@
 .status {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: .3rem;
   margin-block: .65rem .7rem;
   padding-inline: .125rem;
@@ -129,6 +130,10 @@
 .stop {
   position: relative;
   height: 6.9rem;
+}
+
+.stop:has(> .stopLink[data-state="current"]) {
+  height: 8.15rem;
 }
 
 .stopLink {

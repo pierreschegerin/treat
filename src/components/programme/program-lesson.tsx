@@ -7,11 +7,10 @@ import { Activity, ArrowLeft, Check, ChevronRight, Flame, Heart, Star, Trophy, X
 import { CoinBalance, RewardBadge } from "@/components/coin-ui";
 import { MascotAvatar } from "@/components/mascot-avatar";
 import { type ModuleId, type LessonStep, programBlocks, programModules, programWeeks } from "@/data/programData";
-import { claimProgramReward, finishModule, moduleCompleted, recurringModules, rewardAvailable, useCurrentProgramDay, useProgramActions, useProgramJournal, useStreak, type LessonAnswers } from "@/lib/program-progress";
+import { claimProgramReward, earnedModuleReward, finishModule, moduleCompleted, moduleRewardAmount, recurringModules, rewardAvailable, useCurrentProgramDay, useProgramActions, useProgramJournal, useStreak, type LessonAnswers } from "@/lib/program-progress";
 import { AccordionCards, BalanceSlider, BodyMap, Breathing, CycleLog, CycleWheel, LessonFields, LessonRecap, PlateBuilder, ResourceLink, lessonIcons } from "./lesson-activities";
 import { BodyMapSelector } from "./body-map-selector";
 import { readBodyMapZones } from "@/lib/body-map";
-import { MODULE_REWARD } from "@/lib/coins";
 import styles from "./programme.module.css";
 import mapStyles from "./body-map-selector.module.css";
 
@@ -55,7 +54,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
   const selection = selected[index];
   const awaitingCheck = choiceStep?.layout === "quiz" && !checked[index];
   const isBodyMap = step.type === "body-map";
-  const rewardPending = !actions["module:" + lesson.id];
+  const rewardPending = !earnedModuleReward(lesson.id, actions);
   const ready = isBodyMap ? readBodyMapZones(answers).length > 0 : !choiceStep || selection !== undefined;
   const verdict = !finished && selection !== undefined && !awaitingCheck ? choiceStep?.options[selection] : undefined;
   const verdictLabel = choiceStep?.layout === "myth"
@@ -187,7 +186,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
               <button type="button" className={continueClass + " " + mapStyles.validate} aria-describedby={ready ? undefined : "body-map-hint"}
                 disabled={!ready || pending} onClick={advance}>
                 {pending ? "Enregistrement…" : "Valider ma carte du corps"}
-                {rewardPending && <RewardBadge amount={MODULE_REWARD} />}
+                {rewardPending && <RewardBadge amount={moduleRewardAmount(lesson.id)} />}
               </button>
             ) : (
               <button type="button" className={continueClass} disabled={!ready || pending} onClick={advance}>

@@ -86,6 +86,14 @@ export function moduleCompleted(id: ModuleId, actions: Record<string, number>) {
   return demoCompleted.has(id) || Boolean(actions[`module:${id}`]);
 }
 
+export function moduleRewardAmount(id: ModuleId) {
+  return id === BODY_MAP_MODULE ? 15 : MODULE_REWARD;
+}
+
+export function earnedModuleReward(id: ModuleId, actions: Record<string, number>) {
+  return actions[`module:${id}`] ?? (id !== BODY_MAP_MODULE && demoCompleted.has(id) ? moduleRewardAmount(id) : 0);
+}
+
 export function rewardAvailable(reward: ProgramReward, sequence: ModuleId[], actions: Record<string, number>) {
   const index = sequence.indexOf(reward.after);
   return index !== -1 && sequence.slice(0, index + 1).every((id) => moduleCompleted(id, actions));
@@ -115,10 +123,10 @@ export async function finishModule(id: ProgramModule["id"], answers: LessonAnswe
       window.localStorage.setItem(journalKey, JSON.stringify(next));
       window.dispatchEvent(new Event(programChange));
       const actions = readCompletedActions(completedActionsSnapshot());
-      if (id !== BODY_MAP_MODULE && moduleCompleted(id, actions)) return 0;
+      if (earnedModuleReward(id, actions)) return 0;
       const key = `module:${id}`;
-      if (actions[key]) return 0;
-      if (awardDouceurAction(key, MODULE_REWARD)) return MODULE_REWARD;
+      const amount = moduleRewardAmount(id);
+      if (awardDouceurAction(key, amount)) return amount;
       return readCompletedActions(completedActionsSnapshot())[key] ? 0 : null;
     });
   } catch { return null; }
