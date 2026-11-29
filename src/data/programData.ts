@@ -1,3 +1,4 @@
+import { BODY_MAP_MODULE } from "@/lib/body-map";
 import type { MascotIllustration } from "@/lib/mascot-moods";
 
 export type ModuleId = `${number}.${number}`;
@@ -21,7 +22,7 @@ export type LessonStep = StepLead & (
   | { type: "cards"; cards: ContentCard[] }
   | { type: "comparison"; cards: [ContentCard, ContentCard] }
   | { type: "fields"; fields: LessonField[] }
-  | { type: "body" | "cycle" | "wheel" | "breath" | "plate" | "balance" | "recap" }
+  | { type: "body" | "body-map" | "cycle" | "wheel" | "breath" | "plate" | "balance" | "recap" }
 );
 
 export type ProgramModule = {
@@ -30,7 +31,7 @@ export type ProgramModule = {
   shortTitle?: string;
   minutes: number;
   format: "body" | "quiz" | "journal" | "cards" | "game" | "cycle" | "plan";
-  steps: [LessonStep, LessonStep, LessonStep] | [LessonStep, LessonStep, LessonStep, LessonStep];
+  steps: [LessonStep] | [LessonStep, LessonStep, LessonStep] | [LessonStep, LessonStep, LessonStep, LessonStep];
 };
 
 export type ProgramReward = { id: string; title: string; amount: number; after: ModuleId; trophy?: true };
@@ -101,12 +102,8 @@ export const programBlocks: ProgramBlock[] = [
         reward: { id: "semaine-1", title: "Coffre de la semaine\u00a01", amount: 25, after: "1.3" },
         modules: [
           {
-            id: "1.1", title: "Cartographie de mes symptômes", shortTitle: "Ma carte des symptômes", minutes: 15, format: "body",
-            steps: [
-              read("Ma carte du corps", "Repère tes sensations.", ["Zones", "Intensité", "Contexte"]),
-              { type: "body", title: "Où le ressens-tu ?", text: "Touche une zone, puis règle l’intensité." },
-              fields("Le contexte compte", "", { id: "contexte", label: "Moment ou activité" }),
-            ],
+            id: BODY_MAP_MODULE, title: "Cartographie de mes symptômes", shortTitle: "Ma carte des symptômes", minutes: 15, format: "body",
+            steps: [{ type: "body-map", title: "Ma carte du corps", text: "Touche les zones où tu ressens une gêne ou une douleur." }],
           },
           {
             id: "1.2", title: "Comprendre l’endométriose : inflammation chronique vs aiguë", shortTitle: "Comprendre l’endométriose", minutes: 12, format: "quiz",

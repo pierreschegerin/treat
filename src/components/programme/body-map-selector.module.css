@@ -1,0 +1,147 @@
+.selector {
+  --map-card: #f7efe1;
+  --map-ink: #2d241e;
+  --map-coral: #e87a7a;
+  display: grid;
+  gap: .75rem;
+  margin-top: .85rem;
+  color: var(--map-ink);
+}
+
+.card, .intensity {
+  min-width: 0;
+  padding: .7rem .6rem;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 1.4rem;
+  background: var(--map-card);
+}
+
+.switch, .zoneLabels, .tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.switch, .zoneLabels { justify-content: center; }
+.switch button, .zoneLabels button {
+  min-height: 2.75rem;
+  padding: .2rem .58rem;
+  font-size: .78rem;
+  font-weight: 750;
+}
+.switch button { min-width: 4.25rem; }
+
+.figure {
+  position: relative;
+  width: min(100%, 13.75rem);
+  aspect-ratio: 220 / 256;
+  margin: .3rem auto;
+}
+.figure > svg { display: block; width: 100%; height: 100%; }
+.shadow { fill: #e9d5c4; }
+.shape { fill: #f3c6bb; stroke: #a35f61; stroke-width: 1.7; stroke-linejoin: round; }
+.lines { fill: none; stroke: #a86b68; stroke-width: 1.45; stroke-linecap: round; }
+
+.point {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.point span {
+  position: relative;
+  width: .86rem;
+  height: .86rem;
+  border: 2px solid #93474e;
+  border-radius: 50%;
+  background: #fff6e2;
+  box-shadow: 0 0 0 3px #fff6e27a;
+  pointer-events: none;
+}
+.point[aria-pressed="true"] span {
+  background: var(--map-coral);
+  box-shadow: 0 0 0 calc(2px + var(--intensity) * .75px) #e87a7a66;
+}
+.point[data-active="true"] span::after {
+  position: absolute;
+  inset: calc(-3px - var(--intensity) * .5px);
+  content: "";
+  border: 1.5px solid #b3545d;
+  border-radius: 50%;
+  animation: map-pulse 1.8s ease-out infinite;
+}
+@keyframes map-pulse { from { scale: 1; opacity: .8; } to { scale: 1.4; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .point[data-active="true"] span::after { animation: none; } }
+
+.tags { margin-top: .65rem; }
+.tags li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  font-size: .78rem;
+  font-weight: 750;
+}
+.tags li[data-active="true"] { border-color: #b3545d; }
+.tags button { min-height: 2.75rem; padding-inline: .45rem; text-align: start; }
+.tags button:last-child { min-width: 2.75rem; display: grid; place-items: center; }
+
+.intensity { padding-inline: .85rem; }
+.intensityHeader { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.intensityHeader strong { font-size: .86rem; line-height: 1.15; }
+.intensityHeader span { font-size: .77rem; }
+.intensityHeader img { filter: brightness(1.06); }
+.score { font-size: 1.6rem; font-weight: 850; line-height: 1.05; }
+.score small { font-size: .84rem; }
+.intensity input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.intensity input::-webkit-slider-runnable-track {
+  height: .75rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, #90b6a0, #eab164 48%, #e87a7a 76%, #97607a);
+}
+.intensity input::-moz-range-track {
+  height: .75rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, #90b6a0, #eab164 48%, #e87a7a 76%, #97607a);
+}
+.intensity input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-top: -.45rem;
+  border: 2px solid #93474e;
+  border-radius: 50%;
+  background: #fff6e2;
+}
+.intensity input::-moz-range-thumb {
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 2px solid #93474e;
+  border-radius: 50%;
+  background: #fff6e2;
+}
+.scale { display: flex; justify-content: space-between; gap: .25rem; font-size: .72rem; font-weight: 700; }
+.pillGroup { min-width: 0; }
+.pillGroup legend { margin-bottom: .3rem; font-size: .91rem; font-weight: 800; }
+.pillGroup .zoneLabels { justify-content: flex-start; }
+
+.validate {
+  flex-wrap: wrap;
+}
+.validate:not(:disabled) {
+  background: #e87a7a;
+  border-color: #a94f57;
+  color: #2d241e;
+}
+.validate:not(:disabled):hover { background: #df7073; }
+.hint { color: #684b42; font-size: .79rem; text-align: center; }

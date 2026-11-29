@@ -9,7 +9,11 @@ import { MascotAvatar } from "@/components/mascot-avatar";
 import { type ModuleId, type LessonStep, programBlocks, programModules, programWeeks } from "@/data/programData";
 import { claimProgramReward, finishModule, moduleCompleted, recurringModules, rewardAvailable, useCurrentProgramDay, useProgramActions, useProgramJournal, useStreak, type LessonAnswers } from "@/lib/program-progress";
 import { AccordionCards, BalanceSlider, BodyMap, Breathing, CycleLog, CycleWheel, LessonFields, LessonRecap, PlateBuilder, ResourceLink, lessonIcons } from "./lesson-activities";
+import { BodyMapSelector } from "./body-map-selector";
+import { readBodyMapZones } from "@/lib/body-map";
+import { MODULE_REWARD } from "@/lib/coins";
 import styles from "./programme.module.css";
+import mapStyles from "./body-map-selector.module.css";
 
 const sequence = programModules.map(({ id }) => id);
 const continueClass = styles.primary + " treat-choice font-bold";
@@ -50,7 +54,9 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
   const choiceStep = step.type === "choice" ? step : undefined;
   const selection = selected[index];
   const awaitingCheck = choiceStep?.layout === "quiz" && !checked[index];
-  const ready = !choiceStep || selection !== undefined;
+  const isBodyMap = step.type === "body-map";
+  const rewardPending = !actions["module:" + lesson.id];
+  const ready = isBodyMap ? readBodyMapZones(answers).length > 0 : !choiceStep || selection !== undefined;
   const verdict = !finished && selection !== undefined && !awaitingCheck ? choiceStep?.options[selection] : undefined;
   const verdictLabel = choiceStep?.layout === "myth"
     ? choiceStep.options.find(({ correct }) => correct)?.label
@@ -58,7 +64,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
   const next = sequence.find((id) => !moduleCompleted(id, actions));
   const completedThisWeek = week.modules.filter(({ id }) => moduleCompleted(id, actions)).length;
   const stars = Math.floor(completedThisWeek * 3 / week.modules.length);
-  const newStar = Boolean(earned && stars > Math.floor((completedThisWeek - 1) * 3 / week.modules.length));
+  const newStar = Boolean(!isBodyMap && earned && stars > Math.floor((completedThisWeek - 1) * 3 / week.modules.length));
   const trophy = week.reward?.trophy && week.reward.after === lesson.id ? week.reward : undefined;
   const trophyClaimed = trophy && Boolean(actions[`programme:${trophy.id}`]);
   const theme = { "--chapter-accent": block.color, "--chapter-paper": block.light, "--chapter-ink": block.dark } as CSSProperties;
@@ -147,6 +153,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
               })}
             </dl>}
             {step.type === "fields" && <LessonFields fields={step.fields} answers={answers} change={change} />}
+            {isBodyMap && <BodyMapSelector answers={answers} change={change} />}
             {step.type === "body" && <BodyMap answers={answers} change={change} />}
             {step.type === "cycle" && <CycleLog />}
             {step.type === "wheel" && <CycleWheel />}
@@ -167,6 +174,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
             <span><strong>{verdictLabel}</strong>{verdict.feedback}</span>
           </>}
         </div>
+        {isBodyMap && !finished && !ready && <p id="body-map-hint" className={mapStyles.hint}>Touche au moins une zone sur la silhouette</p>}
         {finished ? (
           onContinue
             ? <button type="button" onClick={() => onContinue(next)} className={continueClass}>Continuer le parcours <ChevronRight size={18} aria-hidden="true" /></button>
@@ -175,9 +183,17 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
           <div className={styles.lessonActions}>
             {index > 0 && <button type="button" className={styles.iconButton + " treat-choice font-bold"} aria-label="Étape précédente" disabled={pending}
               onClick={() => setIndex(index - 1)}><ArrowLeft size={20} aria-hidden="true" /></button>}
-            <button type="button" className={continueClass} disabled={!ready || pending} onClick={advance}>
-              {pending ? "Enregistrement…" : awaitingCheck ? "Valider" : last ? "Terminer le module" : "Continuer"} <ChevronRight size={18} aria-hidden="true" />
-            </button>
+            {isBodyMap ? (
+              <button type="button" className={continueClass + " " + mapStyles.validate} aria-describedby={ready ? undefined : "body-map-hint"}
+                disabled={!ready || pending} onClick={advance}>
+                {pending ? "Enregistrement…" : "Valider ma carte du corps"}
+                {rewardPending && <RewardBadge amount={MODULE_REWARD} />}
+              </button>
+            ) : (
+              <button type="button" className={continueClass} disabled={!ready || pending} onClick={advance}>
+                {pending ? "Enregistrement…" : awaitingCheck ? "Valider" : last ? "Terminer le module" : "Continuer"} <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            )}
           </div>
         )}
       </footer>

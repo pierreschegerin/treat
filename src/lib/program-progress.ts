@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { ModuleId, ProgramModule, ProgramReward } from "@/data/programData";
 import { completedActionsSnapshot, MODULE_REWARD, readCompletedActions, subscribeToCoins } from "@/lib/coins";
+import { BODY_MAP_MODULE, readBodyMapZones } from "@/lib/body-map";
 import { awardDouceurAction } from "@/lib/mascot-store";
 
 export type LessonAnswers = Record<string, string>;
@@ -96,6 +97,7 @@ function withProgramLock<T>(work: () => T): Promise<T> {
 }
 
 export async function finishModule(id: ProgramModule["id"], answers: LessonAnswers): Promise<number | null> {
+  if (id === BODY_MAP_MODULE && readBodyMapZones(answers).length === 0) return null;
   try {
     return await withProgramLock(() => {
       const day = currentDaySnapshot();
@@ -113,8 +115,9 @@ export async function finishModule(id: ProgramModule["id"], answers: LessonAnswe
       window.localStorage.setItem(journalKey, JSON.stringify(next));
       window.dispatchEvent(new Event(programChange));
       const actions = readCompletedActions(completedActionsSnapshot());
-      if (moduleCompleted(id, actions)) return 0;
+      if (id !== BODY_MAP_MODULE && moduleCompleted(id, actions)) return 0;
       const key = `module:${id}`;
+      if (actions[key]) return 0;
       if (awardDouceurAction(key, MODULE_REWARD)) return MODULE_REWARD;
       return readCompletedActions(completedActionsSnapshot())[key] ? 0 : null;
     });
