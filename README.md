@@ -8,14 +8,14 @@
 
 ## 📱 Accès à l'application
 
-👉 **[Accéder à la web-app](https://pierreschegerin.github.io/treat/)**
+**[Accéder à la web-app](https://pierreschegerin.github.io/treat/)**
 
 > **Conseil d'installation (iOS / Safari) :**  
 > Appuyez sur le bouton **Partager** $\rightarrow$ **Sur l'écran d'accueil** pour profiter d'une expérience plein écran façon application native.
 
 ---
 
-## ✨ Fonctionnalités principales
+## Fonctionnalités principales
 
 * **Suivi de cycle & symptômes :** Roue interactive pour visualiser son cycle et logger ses douleurs et humeurs en quelques secondes.
 * **Analyse & Corrélations :** Visualisation de l'historique et détection de tendances pour mieux comprendre ses déclencheurs.
@@ -25,24 +25,15 @@
 
 ---
 
-## 🛠️ Stack technique
+## Stack technique
 
-* **Framework :** Next.js (Export statique / PWA)
-* **Styling :** Tailwind CSS & Shadcn/ui
-* **Backend / Base de données :** Supabase
-* **Hébergement :** GitHub Pages
+* **Framework :** Next.js 
+* **Style :** Tailwind CSS & Shadcn/ui
 
 ---
 
-## Lancer le projet en local
+## Présentation
 
-```bash
-# Cloner le dépôt
-git clone [https://github.com/pierreschegerin/treat.git](https://github.com/pierreschegerin/treat.git)
-cd treat
+lien vers la présentation [ici](/presentation/presentation.pdf)
 
-# Installer les dépendances
-npm install
-
-# Lancer le serveur de développement
-npm run dev
+---
