@@ -4,7 +4,6 @@ import { MedicalReportModal } from "@/components/MedicalReportModal";
 
 const items = [
   { href: "/profil/historique", label: "Mon historique", emoji: "📈" },
-  { href: "/programme", label: "Mon programme", emoji: "🌱" },
   { href: "/conseils", label: "Conseils & ressources", emoji: "🫶" },
   { href: "/connexion", label: "Me connecter", emoji: "🔐" },
 ];

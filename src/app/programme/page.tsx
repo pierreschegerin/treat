@@ -1,11 +1,12 @@
-import Link from "next/link";
-import { ArrowUpRight, Check, ChevronRight, LockKeyhole, Sparkles } from "lucide-react";
-import { Topbar } from "@/components/topbar";
-import { PageHeading } from "@/components/page-heading";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { programModules, weeks } from "@/lib/mock-data";
+import { ProgramPath } from "@/components/programme/program-path";
+import { programBlocks } from "@/data/programData";
 
-export default function ProgramPage() {
-  return <div><Topbar title="Mon programme" subtitle="8 semaines, à ton rythme"/><PageHeading eyebrow="Mon parcours guidé" title="Mieux me comprendre" description="Un module à la fois, sans pression. Les semaines suivantes se débloquent au fil du parcours."/><div className="mx-5 mb-5 rounded-3xl bg-[#e7eee6] p-4"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-[#5D6859]">Cette semaine</p><p className="mt-1 text-sm font-semibold text-[#4E5B4C]">Semaine 1 · Se situer</p></div><span className="text-2xl">🌱</span></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-card"><div className="h-full w-1/3 rounded-full bg-[#82917d]"/></div><p className="mt-2 text-xs text-[#60665C]">1 module sur 3 exploré</p></div><div className="space-y-3 px-5">{weeks.map(({ week, theme }) => { const current = week === 1; const available = week === 1; return <Card key={week} className={`rounded-3xl border ${current ? "border-[#dce5d8] bg-card" : "border-[#eee8df] bg-card/65"}`}><CardContent className="p-4"><div className="mb-3 flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-[.14em] text-[#775F57]">Semaine {week} · {week <= 2 ? "Se situer" : week <= 4 ? "Comprendre et relier" : week <= 6 ? "Agir et ajuster" : "Consolider"}</p><h2 className="mt-1 text-sm font-semibold text-[#494742]">{theme}</h2></div><Badge className={`border-0 text-xs ${current ? "bg-[#e7eee6] text-[#5A6958]" : "bg-[#f1eee9] text-[#68645E]"}`}>{current ? "En cours" : "À venir"}</Badge></div>{available ? <div className="space-y-2">{programModules.filter((item) => item.week === week).map((programModule, index) => <Link href={`/programme/modules/${programModule.id.replace(".", "-")}`} key={programModule.id} className="flex items-center gap-3 rounded-2xl bg-[#faf8f4] p-3"><span className={`grid size-7 shrink-0 place-items-center rounded-xl text-xs font-semibold ${index === 0 ? "bg-[#e7eee6] text-[#5B6858]" : "bg-card text-[#68645E]"}`}>{index === 0 ? <Check size={14}/> : programModule.id}</span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-[#57544E]">{programModule.title}</span><span className="mt-1 block text-xs text-[#69645F]">{programModule.duration} · {programModule.format}</span></span><ChevronRight size={15} className="text-[#69645F]"/></Link>)}</div> : <div className="flex items-center gap-2 rounded-2xl bg-[#f7f5f1] p-3 text-sm text-[#69645E]"><LockKeyhole size={14}/>Les modules se débloquent au fil de ton parcours.</div>}</CardContent></Card>; })}</div><Link href="/journal" className="mx-5 mt-5 flex items-center justify-between rounded-3xl bg-[#f3e7e2] p-4"><span className="flex items-center gap-2 text-xs font-semibold text-[#7E5D55]"><Sparkles size={15}/>Relier le parcours à mon journal</span><ArrowUpRight size={16} className="text-[#825C52]"/></Link></div>;
+export default function ProgrammePage() {
+  return <ProgramPath blocks={programBlocks.map(({ weeks, ...block }) => ({
+    ...block,
+    weeks: weeks.map(({ modules, ...week }) => ({
+      ...week,
+      modules: modules.map(({ id, title, shortTitle, minutes, format }) => ({ id, title, shortTitle, minutes, format })),
+    })),
+  }))} />;
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { CalendarDays, Check, ChevronRight, ShoppingBasket } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, ChevronRight, ShoppingBasket } from "lucide-react";
 import { CoinBalance, RewardBadge } from "@/components/coin-ui";
 import { MascotAvatar } from "@/components/mascot-avatar";
 import { PlatePhotoValidation } from "@/components/plate-photo-validation";
@@ -64,9 +64,14 @@ export default function NutritionPage() {
 
   return (
     <div className="flex flex-col gap-6 px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-7 min-[380px]:px-5">
-      <header className="flex items-center justify-between gap-2">
-        <CoinBalance />
-        <h1 className="text-[28px] leading-[34px] font-bold">Mon assiette</h1>
+      <header className="flex flex-col gap-3">
+        <Link href="/" className="treat-choice inline-flex min-h-11 w-fit items-center gap-2 px-3 text-sm font-bold text-primary">
+          <ArrowLeft size={18} aria-hidden="true" /> Accueil
+        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <CoinBalance />
+          <h1 className="text-[28px] leading-[34px] font-bold">Mon assiette</h1>
+        </div>
       </header>
 
       <section className="treat-card flex items-center gap-2 rounded-3xl pr-4" aria-labelledby="assiette-cycle">

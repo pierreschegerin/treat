@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { withBasePath } from "@/lib/assets";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { MascotAvatar } from "@/components/mascot-avatar";
-import { awardAction, completedActionsSnapshot, readCompletedActions, subscribeToCoins } from "@/lib/coins";
+import { completedActionsSnapshot, readCompletedActions, subscribeToCoins } from "@/lib/coins";
 import { useMascotCelebration } from "@/lib/use-mascot-celebration";
-import { useMascot } from "@/lib/mascot-store";
+import { awardDouceurAction, useMascot } from "@/lib/mascot-store";
 
 export function DouceurCoin({ size }: { size: number }) {
   return <Image src={withBasePath("/images/piece.png")} width={size} height={size} alt="" className="shrink-0 object-contain" />;
@@ -36,14 +36,20 @@ export function ActionReward({ id, amount, label }: { id: string; amount: number
   const completed = readCompletedActions(useSyncExternalStore(subscribeToCoins, completedActionsSnapshot, () => null));
   const earned = Boolean(completed[id]);
   const { celebration } = useMascotCelebration(true);
+  const [saveFailed, setSaveFailed] = useState(false);
   return (
-    <div className="treat-card flex items-center gap-2 p-2">
-      <MascotAvatar mood={earned ? "love" : "idea"} size={50} celebration={celebration} plain decorative />
-      <button type="button" onClick={() => awardAction(id, amount)} disabled={earned}
-        className="treat-primary min-h-12 flex-1 text-sm">
-        <DouceurCoin size={21} />
-        {earned ? `${label} · ${amount} pièces gagnées` : `${label} · +${amount} pièces`}
-      </button>
+    <div className="treat-card flex flex-col gap-2 rounded-3xl bg-treat-cream p-3">
+      <div className="flex items-center gap-2">
+        <MascotAvatar mood={earned ? "love" : "idea"} size={54} celebration={celebration} plain decorative />
+        <button type="button" onClick={() => setSaveFailed(!awardDouceurAction(id, amount))} disabled={earned}
+          className="treat-choice flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-3xl bg-treat-cream px-2 py-2 text-sm font-bold text-primary enabled:hover:bg-muted disabled:bg-secondary disabled:text-secondary-foreground">
+          <DouceurCoin size={24} />
+          {earned ? `Module exploré · ${amount} pièces gagnées` : `${label} · +${amount} pièces`}
+        </button>
+      </div>
+      <p role="status" className={saveFailed && !earned ? "text-sm font-semibold text-coral-ink" : "sr-only"}>
+        {earned ? `Module exploré. ${amount} pièces gagnées.` : saveFailed ? "La validation n’a pas pu être enregistrée. Réessaie." : ""}
+      </p>
     </div>
   );
 }

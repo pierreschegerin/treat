@@ -23,6 +23,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-cream-shade: var(--cream-shade);
+  --color-treat-cream: #f7efe1;
+  --color-treat-paper: #fdf9f0;
   --color-coral: var(--coral);
   --color-coral-ink: var(--coral-ink);
   --font-sans: var(--font-roboto), Arial, sans-serif;

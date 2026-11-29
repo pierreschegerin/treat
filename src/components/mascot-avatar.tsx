@@ -39,22 +39,24 @@ type AvatarProps = {
   decorative?: boolean;
   eager?: boolean;
   lift?: number;
+  paper?: boolean;
 };
 
 type PortraitProps = Omit<AvatarProps, "mood" | "plain"> & { illustration: MascotIllustration };
 
-function Portrait({ illustration, color = "default", eager, lift }: {
+function Portrait({ illustration, color = "default", eager, lift, paper }: {
   illustration: MascotIllustration;
   color?: ColorId;
   eager?: boolean;
   lift?: number;
+  paper?: boolean;
 }) {
   const { width, height } = mascotIllustrations[illustration];
   const style = { "--mascot-tint": skinFilters[color] || undefined, "--mascot-translation": lift === undefined ? undefined : `0 ${lift}px` } as CSSProperties;
 
   return (
-    <Image className="mascot-portrait block size-full object-contain"
-      src={withBasePath(`/images/mascot/mascot-${illustration}.png`)}
+    <Image className={`mascot-portrait block size-full object-contain ${paper ? "mix-blend-multiply" : ""}`}
+      src={withBasePath(`/images/mascot/mascot-${illustration}.${paper ? "jpeg" : "png"}`)}
       width={width} height={height} style={style} loading={eager ? "eager" : undefined} alt="" />
   );
 }
@@ -80,7 +82,7 @@ export function MascotAvatar({ mood = "happy", plain = false, ...props }: Avatar
   if (plain) {
     return (
       <AvatarFrame {...props} illustration={illustration} label="Compagnon Treat">
-        <Portrait illustration={illustration} eager={props.eager || Boolean(props.celebration)} lift={props.lift} />
+        <Portrait illustration={illustration} eager={props.eager || Boolean(props.celebration)} lift={props.lift} paper={props.paper} />
       </AvatarFrame>
     );
   }
@@ -99,7 +101,7 @@ function EquippedMascot(props: PortraitProps) {
 
   return (
     <AvatarFrame {...props} label={label}>
-      <Portrait illustration={illustration} color={equippedColor} eager={props.eager || Boolean(props.celebration)} lift={props.lift} />
+      <Portrait illustration={illustration} color={equippedColor} eager={props.eager || Boolean(props.celebration)} lift={props.lift} paper={props.paper} />
       {accessories.map((id) => {
         const item = shopCatalog.accessory.find((entry) => entry.id === id);
         const style = fitMascotAccessory(illustration, id, accessories);
