@@ -33,7 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => animation.cancel();
   }, [activeIndex, pathname]);
 
-  return <main className={`relative mx-auto min-h-[100dvh] max-w-md ${overflowClass} ${programmeLesson ? "bg-treat-paper" : "bg-background"} shadow-[0_8px_48px_rgba(71,59,52,0.12)]`}>
+  return <main className={`relative mx-auto min-h-[100dvh] max-w-md ${overflowClass} bg-background shadow-[0_8px_48px_rgba(71,59,52,0.12)]`}>
     <div ref={contentRef} className={`min-h-[100dvh] ${showNav ? "pb-28" : ""}`}>{children}</div>
     {showNav && <BottomNav activeIndex={activeIndex} />}
   </main>;

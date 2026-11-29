@@ -7,7 +7,7 @@ import {
   ArrowDown, BookOpen, CalendarDays, Check, ChevronRight, CircleHelp, Flame, Footprints, Gamepad2,
   LockKeyhole, MapPinned, NotebookPen, Star, Trophy, X,
 } from "lucide-react";
-import { CoinBalance, DouceurCoin } from "@/components/coin-ui";
+import { CoinBalance, RewardBadge } from "@/components/coin-ui";
 import { FloatingSparkles } from "@/components/floating-sparkles";
 import { MascotAvatar } from "@/components/mascot-avatar";
 import { claimProgramReward, moduleCompleted, rewardAvailable, useProgramActions, useStreak } from "@/lib/program-progress";
@@ -37,6 +37,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
   const [currentWeek, setCurrentWeek] = useState(1);
   const [showJump, setShowJump] = useState(false);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [resumeAt, setResumeAt] = useState<ModuleId>();
   const [rewardMessage, setRewardMessage] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
@@ -84,10 +85,18 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
     setOverlay(item);
   }
 
-  function jumpToNext() {
-    const level = document.getElementById(`niveau-${next}`);
-    level?.focus({ preventScroll: true });
-    level?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  useEffect(() => {
+    if (!resumeAt) return;
+    const frame = window.requestAnimationFrame(() => {
+      focusLevel(resumeAt);
+      setResumeAt(undefined);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [resumeAt]);
+
+  function continuePath(id?: ModuleId) {
+    setOverlay(null);
+    if (id) setResumeAt(id);
   }
 
   return (
@@ -101,7 +110,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
           <Flame size={16} aria-hidden="true" />
           <span>{streak} jour{streak <= 1 ? "" : "s"} de série</span>
         </p>
-        <div className={styles.banner} style={theme(activeBlock)}>
+        <div className={styles.banner + " rounded-3xl"} style={theme(activeBlock)}>
           <div>
             <p>Chapitre {activeBlock.number} · Semaine {activeWeek.number}</p>
             <h2>{activeWeek.title}</h2>
@@ -170,7 +179,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
         {rewardMessage && <button type="button" aria-label="Fermer le message" onClick={() => setRewardMessage("")}><X size={17} aria-hidden="true" /></button>}
       </div>
       {next && showJump && (
-        <button type="button" className={styles.jump} onClick={jumpToNext} aria-label="Revenir à mon prochain module">
+        <button type="button" className={styles.jump} onClick={() => next && focusLevel(next)} aria-label="Revenir à mon prochain module">
           <ArrowDown size={20} aria-hidden="true" />
         </button>
       )}
@@ -178,7 +187,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
       <Dialog.Root open={Boolean(overlay)} onOpenChange={(open) => { if (!open) setOverlay(null); }}>
         {overlay && <Dialog.Portal>
           <Dialog.Backdrop className={styles.backdrop} />
-          <Dialog.Popup className={overlay.type === "signal" ? styles.signal : styles.fullscreen} finalFocus={returnFocus}>
+          <Dialog.Popup className={overlay.type === "signal" ? styles.signal + " rounded-3xl" : styles.fullscreen} finalFocus={returnFocus}>
             {overlay.type === "signal" ? (
               <div style={theme(overlay.block)}>
                 <Dialog.Close className={styles.close} aria-label="Fermer le carnet"><X size={21} aria-hidden="true" /></Dialog.Close>
@@ -197,7 +206,7 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
                     <p role="status">Ouverture du module…</p>
                   </div>
                 }>
-                  <Lesson key={overlay.module.id} moduleId={overlay.module.id} inDialog />
+                  <Lesson key={overlay.module.id} moduleId={overlay.module.id} inDialog onContinue={continuePath} />
                 </Suspense>
               </>
             )}
@@ -206,6 +215,12 @@ export function ProgramPath({ blocks }: { blocks: PathBlock[] }) {
       </Dialog.Root>
     </div>
   );
+}
+
+function focusLevel(id: ModuleId) {
+  const level = document.getElementById("niveau-" + id);
+  level?.focus({ preventScroll: true });
+  level?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
 
 function ModuleStop({ module, state, onOpen }: { module: PathModule; state: "done" | "current" | "future"; onOpen: () => void }) {
@@ -219,7 +234,7 @@ function ModuleStop({ module, state, onOpen }: { module: PathModule; state: "don
         <Icon size={32} strokeWidth={2.5} aria-hidden="true" />
         {state === "done" && <span className={styles.check}><Check size={13} strokeWidth={3} aria-hidden="true" /></span>}
         {state === "future" && <span className={styles.lock}><LockKeyhole size={11} aria-hidden="true" /></span>}
-        {state === "current" && <span className={`${styles.start} absolute -top-9 left-1/2 z-10 -translate-x-1/2`}>Commencer <ChevronRight size={14} aria-hidden="true" /></span>}
+        {state === "current" && <span className={`${styles.start} treat-choice absolute -top-9 left-1/2 z-10 -translate-x-1/2 font-bold`}>Commencer <ChevronRight size={14} aria-hidden="true" /></span>}
       </span>
       <span className={styles.stopText}>
         <strong>{module.shortTitle ?? module.title}</strong>
@@ -261,7 +276,7 @@ function RewardStop({ reward, sequence, actions, announce }: {
       </span>
       <span className={styles.stopText}>
         <strong>{reward.title}</strong>
-        <small className={styles.rewardAmount}><DouceurCoin size={19} /> {claimed ? "Récupéré" : `+${reward.amount}`}</small>
+        <RewardBadge amount={reward.amount} earned={claimed} />
       </span>
     </button>
   );

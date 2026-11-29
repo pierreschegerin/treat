@@ -1,27 +1,35 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, ChevronDown, Circle, Gem, Microscope, Pause, Play, Utensils, Wheat } from "lucide-react";
-import type { ContentCard, LessonField, ModuleId } from "@/data/programData";
+import {
+  Activity, ArrowUpRight, BatteryLow, Brain, Check, ChevronDown, CircleHelp, Clock3, Droplet, Fish,
+  Footprints, Gem, Heart, Leaf, LockKeyhole, Microscope, Moon, NotebookPen, Pause, PersonStanding, PieChart,
+  Play, RotateCw, Scale, Search, Sparkles, Sprout, Sun, Target, TriangleAlert, Users, Utensils, Wheat, Zap,
+} from "lucide-react";
+import type { ContentCard, LessonField, LessonIcon, ModuleId } from "@/data/programData";
 import { programModules } from "@/data/programData";
 import { useProgramJournal, useProgramActions, moduleCompleted, type LessonAnswers } from "@/lib/program-progress";
 import { useCycleState } from "@/lib/use-cycle-state";
 import styles from "./programme.module.css";
 
+export const lessonIcons = {
+  alert: TriangleAlert, flash: Zap, food: Utensils, heart: Heart, journal: NotebookPen, leaf: Leaf,
+  lock: LockKeyhole, macros: Wheat, microbiote: Microscope, micros: Gem, moon: Moon, people: Users,
+  pie: PieChart, pulse: Activity, scale: Scale, search: Search, time: Clock3, water: Droplet,
+} satisfies Record<LessonIcon, typeof Heart>;
+
 export function ResourceLink({ source }: { source: { name: string; url: string } }) {
-  return <a className={styles.source} href={source.url} target="_blank" rel="noreferrer">
-    {source.name} <ArrowUpRight size={15} aria-hidden="true" />
+  return <a className={styles.source} href={source.url} aria-label={source.name} target="_blank" rel="noreferrer">
+    Voir la source <ArrowUpRight size={15} aria-hidden="true" />
   </a>;
 }
 
-const cardIcons = { macros: Wheat, micros: Gem, microbiote: Microscope };
-
-export function AccordionCards({ cards }: { cards: ContentCard[] }) {
-  return <div className={styles.answers}>{cards.map(({ title, text, source, illustration }) => {
-    const Icon = illustration ? cardIcons[illustration] : null;
-    return <details key={title} className={styles.fiche}>
+export function AccordionCards({ cards, singleColumn = false }: { cards: ContentCard[]; singleColumn?: boolean }) {
+  return <div className={singleColumn ? styles.answers : styles.cardGrid}>{cards.map(({ title, text, source, illustration }) => {
+    const Icon = illustration ? lessonIcons[illustration] : CircleHelp;
+    return <details key={title} className={styles.fiche} name="programme-cards">
       <summary>
-        <span>{Icon && <Icon size={21} aria-hidden="true" />}{title}</span>
-        <ChevronDown size={19} aria-hidden="true" />
+        <span><Icon size={24} aria-hidden="true" />{title}</span>
+        <ChevronDown size={16} aria-hidden="true" />
       </summary>
       <div>{text}{source && <ResourceLink source={source} />}</div>
     </details>;
@@ -30,26 +38,30 @@ export function AccordionCards({ cards }: { cards: ContentCard[] }) {
 
 export function LessonFields({ fields, answers, change }: { fields: LessonField[]; answers: LessonAnswers; change: (id: string, value: string) => void }) {
   return <div className={styles.answers}>
-    {fields.map((field) => (
+    {fields.map((field) => field.kind === "select" ? (
+      <fieldset key={field.id} className={styles.field}>
+        <legend className="sr-only">{field.label}</legend>
+        <span aria-hidden="true">{field.label}</span>
+        <div className={styles.pills}>
+          {field.options.map((item) => <button key={item} className="treat-choice" type="button"
+            aria-pressed={answers[field.id] === item} onClick={() => change(field.id, answers[field.id] === item ? "" : item)}>{item}</button>)}
+        </div>
+      </fieldset>
+    ) : (
       <label key={field.id} className={styles.field}>
         <span>{field.label}</span>
         {field.kind === "range" ? (
-          <RangeField value={answers[field.id]} label={field.label} minLabel={field.minLabel} maxLabel={field.maxLabel} change={(value) => change(field.id, value)} />
-        ) : field.kind === "select" ? (
-          <select value={answers[field.id] ?? ""} onChange={(event) => change(field.id, event.target.value)}>
-            <option value="">Choisir si tu le souhaites</option>
-            {field.options.map((item) => <option key={item}>{item}</option>)}
-          </select>
+          <RangeField value={answers[field.id]} label={field.label} minLabel={field.minLabel} maxLabel={field.maxLabel} faces={field.id === "douleur"} change={(value) => change(field.id, value)} />
         ) : (
-          <textarea rows={3} value={answers[field.id] ?? ""} maxLength={1500} onChange={(event) => change(field.id, event.target.value)} />
+          <textarea rows={2} value={answers[field.id] ?? ""} maxLength={1500} onChange={(event) => change(field.id, event.target.value)} />
         )}
       </label>
     ))}
   </div>;
 }
 
-function RangeField({ value, label, minLabel, maxLabel, change }: {
-  value?: string; label: string; minLabel: string; maxLabel: string; change: (value: string) => void;
+function RangeField({ value, label, minLabel, maxLabel, faces, change }: {
+  value?: string; label: string; minLabel: string; maxLabel: string; faces?: boolean; change: (value: string) => void;
 }) {
   return (
     <>
@@ -57,52 +69,97 @@ function RangeField({ value, label, minLabel, maxLabel, change }: {
       <input type="range" min={0} max={10} value={value ?? "5"} aria-label={label}
         aria-valuetext={value === undefined ? "Non renseigné" : `${value} sur 10`} onChange={(event) => change(event.target.value)}
         onClick={(event) => change(event.currentTarget.value)} />
-      <span className={styles.rangeLabels}><span>{minLabel}</span><span>{maxLabel}</span></span>
+      <span className={styles.rangeLabels}><span>{faces && <span aria-hidden="true">🙂 </span>}{minLabel}</span><span>{faces && <span aria-hidden="true">😣 </span>}{maxLabel}</span></span>
     </>
   );
 }
 
 const zones = [
-  { id: "abdomen", name: "Abdomen", x: 50, y: 38 },
-  { id: "bassin", name: "Bas-ventre et bassin", x: 50, y: 56 },
-  { id: "dos", name: "Bas du dos", x: 77, y: 48 },
-  { id: "gauche", name: "Cuisse gauche", x: 38, y: 72 },
-  { id: "droite", name: "Cuisse droite", x: 62, y: 72 },
+  { id: "bassin", name: "Bas-ventre", icon: Target },
+  { id: "dos", name: "Bas du dos", icon: PersonStanding },
+  { id: "digestion", name: "Digestion", icon: Utensils },
+  { id: "fatigue", name: "Fatigue", icon: BatteryLow },
+  { id: "tete", name: "Tête", icon: Brain },
+];
+const olderZones = [
+  { id: "abdomen", name: "Abdomen", icon: Target },
+  { id: "gauche", name: "Cuisse gauche", icon: Footprints },
+  { id: "droite", name: "Cuisse droite", icon: Footprints },
 ];
 
 export function BodyMap({ answers, change }: { answers: LessonAnswers; change: (id: string, value: string) => void }) {
-  const selected = zones.filter(({ id }) => answers[`zone:${id}`] !== undefined && answers[`zone:${id}`] !== "");
+  const [focus, setFocus] = useState<string>();
+  const available = [...zones, ...olderZones.filter(({ id }) => answers["zone:" + id])];
+  const selected = available.filter(({ id }) => answers["zone:" + id]);
+  const active = selected.find(({ id }) => id === focus) ?? selected.at(-1);
   return (
     <div className={styles.answers}>
-      <div className={styles.bodyMap}>
-        <svg viewBox="0 0 220 240" aria-hidden="true">
-          <circle cx="110" cy="28" r="18" />
-          <path d="M102 51V57C89 58 78 61 73 75L59 120Q57 131 64 133Q71 135 75 124L87 95L89 119Q81 137 81 157L88 221Q89 230 97 229Q104 228 104 219L110 164L116 219Q116 228 123 229Q131 230 132 221L139 157Q139 137 131 119L133 95L145 124Q149 135 156 133Q163 131 161 120L147 75C142 61 131 58 118 57V51Z" />
-          <path d="M142 110H169" fill="none" strokeDasharray="4 4" />
-        </svg>
-        {zones.map(({ id, name, x, y }) => {
-          const marked = selected.some((zone) => zone.id === id);
-          return <button key={id} type="button" aria-label={name} aria-pressed={marked} title={name}
-            style={{ left: `${x}%`, top: `${y}%` }}
-            onClick={() => change(`zone:${id}`, marked ? "" : "5")}>
-            {marked ? <Check size={18} aria-hidden="true" /> : <Circle size={15} aria-hidden="true" />}
+      <div className={styles.zoneGrid} role="group" aria-label="Zones et sensations">
+        {available.map(({ id, name, icon: Icon }) => {
+          const marked = Boolean(answers["zone:" + id]);
+          return <button key={id} className="treat-choice" type="button" aria-pressed={marked} data-current={active?.id === id}
+            onClick={() => {
+              if (!marked) change("zone:" + id, "5");
+              setFocus(id);
+            }}>
+            <Icon size={25} aria-hidden="true" />
+            <span>{name}</span>
+            {marked && <Check size={13} className={styles.zoneCheck} aria-hidden="true" />}
           </button>;
         })}
       </div>
-      <div className={styles.zoneList} aria-label="Zones de la carte">
-        {zones.map(({ id, name }) => {
-          const marked = selected.some((zone) => zone.id === id);
-          return <button key={id} type="button" aria-pressed={marked} onClick={() => change(`zone:${id}`, marked ? "" : "5")}>{name}</button>;
-        })}
-      </div>
-      {selected.map(({ id, name }) => (
-        <label key={id} className={styles.field}>
-          <span>{name}</span>
-          <RangeField value={answers[`zone:${id}`]} label={`Intensité : ${name}`} minLabel="Aucune" maxLabel="Très intense" change={(value) => change(`zone:${id}`, value)} />
+      {active && <div className={styles.intensity}>
+        <label className={styles.field}>
+          <span>{active.name}</span>
+          <RangeField value={answers["zone:" + active.id]} label={"Intensité : " + active.name}
+            minLabel="Faible" maxLabel="Très forte" faces change={(value) => change("zone:" + active.id, value)} />
         </label>
-      ))}
+        <button type="button" className={styles.remove} aria-label={"Retirer " + active.name}
+          onClick={() => change("zone:" + active.id, "")}>Retirer</button>
+      </div>}
     </div>
   );
+}
+
+const cyclePhases = [
+  { name: "Règles", icon: Droplet, energy: "Repos si besoin", plate: "Repas facile", movement: "Étirements doux" },
+  { name: "Folliculaire", icon: Sprout, energy: "Observe ton élan", plate: "Une base à préparer", movement: "Marche si envie" },
+  { name: "Ovulation", icon: Sun, energy: "Rythme à adapter", plate: "Un plat familier", movement: "Bouge selon ton confort" },
+  { name: "Lutéale", icon: Moon, energy: "Pause si fatigue", plate: "Collation si faim", movement: "Mouvement au choix" },
+];
+
+export function CycleWheel() {
+  const [phase, setPhase] = useState(0);
+  const active = cyclePhases[phase];
+  return <div className={styles.answers}>
+    <div className={styles.wheel} role="group" aria-label="Phases du cycle">
+      <span className={styles.wheelCenter} aria-hidden="true"><RotateCw size={27} /></span>
+      {cyclePhases.map(({ name, icon: Icon }, index) => (
+        <button key={name} type="button" className="treat-choice" aria-pressed={phase === index} onClick={() => setPhase(index)}>
+          <Icon size={24} aria-hidden="true" />{name}
+        </button>
+      ))}
+    </div>
+    <dl className={styles.phaseDetails} aria-live="polite">
+      <div><dt><Zap aria-hidden="true" />Énergie</dt><dd>{active.energy}</dd></div>
+      <div><dt><Utensils aria-hidden="true" />Assiette</dt><dd>{active.plate}</dd></div>
+      <div><dt><Footprints aria-hidden="true" />Mouvement</dt><dd>{active.movement}</dd></div>
+    </dl>
+  </div>;
+}
+
+export function BalanceSlider({ value, change }: { value?: string; change: (value: string) => void }) {
+  const ratio = value ? Number(value) : 80;
+  return <div className={styles.balance}>
+    <div className={styles.balanceLabels}>
+      <span><Leaf size={18} aria-hidden="true" /><strong>{ratio} %</strong>Soutien</span>
+      <span><Heart size={18} aria-hidden="true" /><strong>{100 - ratio} %</strong>Plaisir libre</span>
+    </div>
+    <div className={styles.balanceTrack} aria-hidden="true"><span style={{ width: ratio + "%" }} /></div>
+    <input type="range" min={0} max={100} step={5} value={ratio} aria-label="Place du soutien et du plaisir"
+      aria-valuetext={ratio + " % soutien, " + (100 - ratio) + " % plaisir libre"}
+      onChange={(event) => change(event.target.value)} />
+  </div>;
 }
 
 export function CycleLog() {
@@ -152,7 +209,7 @@ export function Breathing() {
     <div className={styles.breathCircle} data-running={active}><span>{phase}</span></div>
     <span aria-live="polite" className="sr-only">{phase}</span>
     {active && <p>{breathDuration - elapsed} s</p>}
-    <button className={styles.option} type="button" onClick={() => {
+    <button className={styles.option + " treat-choice"} type="button" onClick={() => {
       if (active) setStarted(null);
       else { setElapsed(0); setStarted(Date.now()); }
     }}>
@@ -162,17 +219,35 @@ export function Breathing() {
 }
 
 const plateOptions = [
-  { id: "vegetaux", label: "Légumes", options: ["Carottes rôties", "Courgettes", "Épinards", "Légumes de saison"] },
-  { id: "feculents", label: "Féculent", options: ["Riz", "Pâtes", "Pain", "Pommes de terre"] },
-  { id: "proteines", label: "Protéines", options: ["Œufs", "Tofu", "Pois chiches", "Poisson", "Poulet"] },
-  { id: "touche", label: "Touche plaisir", options: ["Herbes fraîches", "Sauce au yaourt", "Huile d’olive", "Graines grillées"] },
+  { id: "vegetaux", label: "Légumes", icon: Leaf, tag: "Fibres douces", options: ["Carottes rôties", "Courgettes", "Épinards", "Légumes de saison"] },
+  { id: "feculents", label: "Féculent", icon: Wheat, tag: "Énergie", options: ["Riz", "Pâtes", "Pain", "Pommes de terre"] },
+  { id: "proteines", label: "Protéines", icon: Fish, tag: "Protéines", options: ["Œufs", "Tofu", "Pois chiches", "Sardines · oméga-3", "Poulet"] },
+  { id: "touche", label: "Touche plaisir", icon: Sparkles, tag: "Épices & plaisir", options: ["Herbes fraîches", "Sauce au yaourt", "Huile d’olive", "Graines grillées", "Cumin"] },
 ];
 
 export function PlateBuilder({ answers, change }: { answers: LessonAnswers; change: (id: string, value: string) => void }) {
-  const selected = plateOptions.flatMap(({ id }) => answers[id] ? [answers[id]] : []);
+  const [category, setCategory] = useState(0);
+  const { id, label, options } = plateOptions[category];
+  const ingredients = plateOptions.flatMap(({ id }) => answers[id] ? [answers[id]] : []);
   return <div className={styles.answers}>
-    <p className={styles.note} aria-live="polite"><Utensils size={21} aria-hidden="true" /> <strong>{selected.length ? selected.join(" · ") : "Ton assiette se compose ici"}</strong></p>
-    <LessonFields fields={plateOptions.map((item) => ({ ...item, kind: "select" }))} answers={answers} change={change} />
+    <div className={styles.plate} aria-hidden="true">
+      {plateOptions.map(({ id: key, icon: Icon }) =>
+        <span key={key} data-filled={Boolean(answers[key])}><Icon size={28} /></span>)}
+    </div>
+    <p className={styles.ingredientSummary} aria-live="polite">{ingredients.join(" · ") || "Assiette à composer"}</p>
+    <div className={styles.plateControls} role="group" aria-label="Familles d’ingrédients">
+      {plateOptions.map(({ id: key, tag, icon: Icon }, index) => (
+        <button key={key} className="treat-choice" type="button" aria-pressed={index === category} onClick={() => setCategory(index)}>
+          <Icon size={17} aria-hidden="true" />{tag}
+        </button>
+      ))}
+    </div>
+    <div className={styles.pills} role="group" aria-label={label}>
+      {options.map((ingredient) => (
+        <button key={ingredient} className="treat-choice" type="button" aria-pressed={answers[id] === ingredient}
+          onClick={() => change(id, answers[id] === ingredient ? "" : ingredient)}>{ingredient}</button>
+      ))}
+    </div>
   </div>;
 }
 
@@ -211,7 +286,7 @@ export function LessonRecap({ id, answers }: { id: ModuleId; answers: LessonAnsw
         <progress className={styles.progress} max={programModules.length} value={completed} aria-label="Modules parcourus" />
       </div>
     </div>}
-    {meals.length > 0 ? <AccordionCards cards={meals.map(({ day, answers }) => ({
+    {meals.length > 0 ? <AccordionCards singleColumn cards={meals.map(({ day, answers }) => ({
       title: dayFormatter.format(new Date(`${day}T12:00:00`)),
       text: [answers.repas, answers.avant && `Avant : ${answers.avant}`, answers.apres && `Après : ${answers.apres}`].filter(Boolean).join("\n"),
     }))} /> : notes.length ? <dl className={styles.notes}>
