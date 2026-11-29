@@ -10,12 +10,14 @@ import { type ModuleId, type LessonStep, programBlocks, programModules, programW
 import { claimProgramReward, earnedModuleReward, finishModule, moduleCompleted, moduleRewardAmount, recurringModules, rewardAvailable, useCurrentProgramDay, useProgramActions, useProgramJournal, useStreak, type LessonAnswers } from "@/lib/program-progress";
 import { AccordionCards, BalanceSlider, BodyMap, Breathing, CycleLog, CycleWheel, LessonFields, LessonRecap, PlateBuilder, ResourceLink, lessonIcons } from "./lesson-activities";
 import { BodyMapSelector } from "./body-map-selector";
+import { CelebrationBurst, CompletionReward } from "./celebration-burst";
 import { readBodyMapZones } from "@/lib/body-map";
 import styles from "./programme.module.css";
 import mapStyles from "./body-map-selector.module.css";
 
 const sequence = programModules.map(({ id }) => id);
 const continueClass = styles.primary + " treat-choice font-bold";
+const completionContinueClass = continueClass + " " + styles.completionContinue;
 
 function LessonExit({ inDialog, className }: { inDialog: boolean; className: string }) {
   const content = <X size={22} aria-hidden="true" />;
@@ -40,6 +42,9 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
   const title = useRef<HTMLHeadingElement>(null);
   const hasMoved = useRef(false);
   const content = useRef<HTMLDivElement>(null);
+  const mascotStage = useRef<HTMLDivElement>(null);
+  const rewardCoin = useRef<HTMLSpanElement>(null);
+  const balance = useRef<HTMLDivElement>(null);
   const { entries } = useProgramJournal();
   const day = useCurrentProgramDay();
   const history = entries[lesson.id];
@@ -56,7 +61,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
   const isBodyMap = step.type === "body-map";
   const rewardPending = !earnedModuleReward(lesson.id, actions);
   const ready = isBodyMap ? readBodyMapZones(answers).length > 0 : !choiceStep || selection !== undefined;
-  const verdict = !finished && selection !== undefined && !awaitingCheck ? choiceStep?.options[selection] : undefined;
+  const verdict = selection !== undefined && (!awaitingCheck || finished) ? choiceStep?.options[selection] : undefined;
   const verdictLabel = choiceStep?.layout === "myth"
     ? choiceStep.options.find(({ correct }) => correct)?.label
     : verdict?.correct === false ? "À retenir" : verdict?.correct ? "Bien vu" : "À ton rythme";
@@ -82,7 +87,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
   }
 
   async function advance() {
-    if (awaitingCheck) {
+    if (awaitingCheck && !last) {
       setChecked((current) => ({ ...current, [index]: true }));
       return;
     }
@@ -108,25 +113,32 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
     setPending(false);
   }
 
+  const feedback = verdict && <div className={styles.feedback} data-review={verdict.correct === false}>
+    {verdict.correct === false ? <X size={20} aria-hidden="true" /> : verdict.correct ? <Check size={20} aria-hidden="true" /> : <Heart size={20} aria-hidden="true" />}
+    <span><strong>{verdictLabel}</strong>{verdict.feedback}</span>
+  </div>;
+
   return (
     <div className={styles.lesson} style={theme} data-module={lesson.id}>
-      <header className={styles.lessonBar}>
+      <header className={styles.lessonBar} data-rewarded={Boolean(earned)}>
         <LessonExit inDialog={inDialog} className={styles.iconButton + " treat-choice font-bold"} />
         <div className={styles.progressArea}>
           <progress className={styles.progress} value={finished ? lesson.steps.length : index + 1} max={lesson.steps.length} aria-label="Progression du module" />
           <span>{finished ? "Module terminé" : "Étape " + (index + 1) + " sur " + lesson.steps.length}</span>
         </div>
-        <CoinBalance />
+        <CoinBalance ref={balance} />
       </header>
 
       <div ref={content} className={styles.lessonContent}>
         {finished ? (
           <section className={styles.celebration}>
-            <div className={styles.mascotStage}>
-              <MascotAvatar mood="celebrate" size={148} celebration={trophyWon ? 2 : 1} plain decorative eager />
+            <div ref={mascotStage} className={styles.mascotStage}>
+              <MascotAvatar mood="celebrate" size={148} className={styles.mascotBounce} celebration={Number(trophyWon)} plain paper decorative eager />
             </div>
-            <h1 ref={title} tabIndex={-1}>Module terminé !</h1>
-            <CompletionBadges earned={earned} stars={stars} newStar={newStar} />
+            <h1 ref={title} tabIndex={-1}>{lesson.format === "quiz" ? "Quiz terminé !" : "Module terminé !"}</h1>
+            <CompletionReward amount={earned} coinRef={rewardCoin} />
+            <CompletionBadges stars={stars} newStar={newStar} />
+            {feedback}
             {trophy && (trophyClaimed ? <div className={styles.trophyBadge}>
               <Trophy size={20} aria-hidden="true" /> <span>Trophée</span> <RewardBadge amount={trophy.amount} earned />
             </div> : rewardAvailable(trophy, sequence, actions) && <button type="button" className={styles.trophyButton + " treat-choice font-bold"}
@@ -140,7 +152,7 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
               <MascotAvatar mood={week.mascot} size={112} plain decorative showDecorations />
               <ul className={styles.keywords}>{step.points.map((point) => <li key={point}>{point}</li>)}</ul>
             </div>}
-            {choiceStep && <ChoiceActivity step={choiceStep} selected={selected[index]} choose={(option) => {
+            {choiceStep && <ChoiceActivity step={choiceStep} selected={selected[index]} disabled={pending} choose={(option) => {
               setSelected((current) => ({ ...current, [index]: option }));
               if (checked[index]) setChecked((current) => ({ ...current, [index]: false }));
             }} />}
@@ -167,17 +179,12 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
 
       <footer className={styles.lessonFooter + (isBodyMap && !finished ? " " + mapStyles.footer : "")}>
         <p role="status" className={error ? styles.error : "sr-only"}>{error}</p>
-        <div aria-live="polite" className={verdict ? styles.feedback : "sr-only"} data-review={verdict?.correct === false}>
-          {verdict && <>
-            {verdict.correct === false ? <X size={20} aria-hidden="true" /> : verdict.correct ? <Check size={20} aria-hidden="true" /> : <Heart size={20} aria-hidden="true" />}
-            <span><strong>{verdictLabel}</strong>{verdict.feedback}</span>
-          </>}
-        </div>
+        {!finished && <div aria-live="polite" className={feedback ? undefined : "sr-only"}>{feedback}</div>}
         {isBodyMap && !finished && !ready && <p id="body-map-hint" className={mapStyles.hint}>Touche au moins une zone sur la silhouette</p>}
         {finished ? (
           onContinue
-            ? <button type="button" onClick={() => onContinue(next)} className={continueClass}>Continuer le parcours <ChevronRight size={18} aria-hidden="true" /></button>
-            : <Link href={next ? "/programme#niveau-" + next : "/programme"} className={continueClass}>Continuer le parcours <ChevronRight size={18} aria-hidden="true" /></Link>
+            ? <button type="button" onClick={() => onContinue(next)} className={completionContinueClass}>Continuer le parcours <ChevronRight size={18} aria-hidden="true" /></button>
+            : <Link href={next ? "/programme#niveau-" + next : "/programme"} className={completionContinueClass}>Continuer le parcours <ChevronRight size={18} aria-hidden="true" /></Link>
         ) : (
           <div className={styles.lessonActions}>
             {index > 0 && <button type="button" className={styles.iconButton + " treat-choice font-bold"} aria-label="Étape précédente" disabled={pending}
@@ -196,21 +203,21 @@ export function ProgramLesson({ moduleId, inDialog = false, onContinue }: {
           </div>
         )}
       </footer>
+      {finished && <CelebrationBurst mascotRef={mascotStage} coinRef={rewardCoin} balanceRef={balance} />}
     </div>
   );
 }
 
-function CompletionBadges({ earned, stars, newStar }: { earned: number; stars: number; newStar: boolean }) {
+function CompletionBadges({ stars, newStar }: { stars: number; newStar: boolean }) {
   const streak = useStreak();
   return <ul className={styles.completionBadges}>
     <li><Flame size={23} aria-hidden="true" /><strong>{streak} jour{streak === 1 ? "" : "s"}</strong>Série</li>
     <li><Star size={23} aria-hidden="true" /><strong>{newStar ? "+1" : stars + "/3"}</strong>{newStar ? "Étoile" : "Maîtrise"}</li>
-    <li><RewardBadge amount={earned} />{earned ? "Pièces" : "Relecture"}</li>
   </ul>;
 }
 
-function ChoiceActivity({ step, selected, choose }: {
-  step: Extract<LessonStep, { type: "choice" }>; selected?: number; choose: (index: number) => void;
+function ChoiceActivity({ step, selected, disabled, choose }: {
+  step: Extract<LessonStep, { type: "choice" }>; selected?: number; disabled: boolean; choose: (index: number) => void;
 }) {
   const Illustration = lessonIcons[step.options[0].icon];
   return (
@@ -223,7 +230,7 @@ function ChoiceActivity({ step, selected, choose }: {
         {step.options.map(({ label, icon, tag }, index) => {
           const Icon = step.layout === "myth" ? (index === 0 ? X : Check) : lessonIcons[icon];
           return <button className={styles.choiceTile + " treat-choice font-bold"} key={label} type="button"
-            aria-pressed={index === selected} onClick={() => choose(index)}>
+            aria-pressed={index === selected} disabled={disabled} onClick={() => choose(index)}>
             <span className={styles.choiceIcon}><Icon size={26} aria-hidden="true" /></span>
             <span>{label}</span>
             {tag && <small>{tag}</small>}

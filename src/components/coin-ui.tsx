@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { withBasePath } from "@/lib/assets";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type Ref } from "react";
 import { MascotAvatar } from "@/components/mascot-avatar";
 import { completedActionsSnapshot, readCompletedActions, subscribeToCoins } from "@/lib/coins";
 import { useMascotCelebration } from "@/lib/use-mascot-celebration";
@@ -24,9 +24,9 @@ export function RewardBadge({ amount, earned = false }: { amount: number; earned
   );
 }
 
-export function CoinBalance() {
+export function CoinBalance({ ref }: { ref?: Ref<HTMLDivElement> }) {
   const { points } = useMascot();
-  return <div className="treat-card flex min-h-11 shrink-0 items-center gap-1 px-1.5 py-1 text-[#80531D] max-[360px]:gap-0.5 max-[360px]:px-1" aria-label={`${points} Points de Douceur disponibles`}>
+  return <div ref={ref} data-slot="coin-balance" className="treat-card flex min-h-11 shrink-0 items-center gap-1 px-1.5 py-1 text-[#80531D] max-[360px]:gap-0.5 max-[360px]:px-1" aria-label={`${points} Points de Douceur disponibles`}>
     <DouceurCoin size={32} />
     <span className="pr-1 text-sm font-extrabold tabular-nums max-[360px]:pr-0.5 max-[360px]:text-xs">{points}</span>
   </div>;

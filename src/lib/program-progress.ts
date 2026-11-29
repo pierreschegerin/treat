@@ -12,7 +12,6 @@ type ProgramJournal = { entries: Partial<Record<ModuleId, LessonEntry[]>>; days:
 
 const journalKey = "treat-programme-journal-v1";
 const programChange = "treat-programme-change";
-const demoCompleted = new Set<ModuleId>(["1.1", "1.2"]);
 export const recurringModules = new Set<ModuleId>(["1.3", "2.3", "4.3"]);
 const emptyJournal: ProgramJournal = { entries: {}, days: [] };
 const serverSnapshot = () => null;
@@ -83,7 +82,7 @@ export function useProgramActions() {
 }
 
 export function moduleCompleted(id: ModuleId, actions: Record<string, number>) {
-  return demoCompleted.has(id) || Boolean(actions[`module:${id}`]);
+  return Boolean(earnedModuleReward(id, actions));
 }
 
 export function moduleRewardAmount(id: ModuleId) {
@@ -91,7 +90,7 @@ export function moduleRewardAmount(id: ModuleId) {
 }
 
 export function earnedModuleReward(id: ModuleId, actions: Record<string, number>) {
-  return actions[`module:${id}`] ?? (id !== BODY_MAP_MODULE && demoCompleted.has(id) ? moduleRewardAmount(id) : 0);
+  return actions[`module:${id}`] ?? 0;
 }
 
 export function rewardAvailable(reward: ProgramReward, sequence: ModuleId[], actions: Record<string, number>) {

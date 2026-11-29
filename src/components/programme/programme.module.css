@@ -419,6 +419,8 @@
 
 .fullscreen {
   inset-block: 0;
+  inset-inline: 0;
+  transform: none;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -806,6 +808,17 @@
 }
 .primary:hover { background: var(--chapter-paper); }
 .primary:disabled { color: #735f54; background: var(--muted); }
+.completionContinue {
+  background: #E87A7A;
+  border-color: #A95156;
+  color: white;
+  text-shadow: 0 1px 2px #6a242b;
+  touch-action: manipulation;
+}
+.completionContinue:hover { background: #E87A7A; }
+@media (hover: hover) {
+  .completionContinue:hover { background: #B34F57; }
+}
 .error { font-size: .85rem; color: #9d3653; font-weight: 750; }
 
 .feedback {
@@ -826,7 +839,21 @@
 
 .celebration { display: grid; gap: .8rem; align-content: center; justify-items: center; min-height: 100%; text-align: center; }
 .mascotStage { display: grid; place-items: center; border-radius: 50%; background: var(--chapter-paper); padding: .4rem; }
-.completionBadges { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.mascotBounce { mix-blend-mode: multiply; animation: mascot-bounce 690ms ease-out both; }
+.mascotBounce > img { filter: brightness(1.045); }
+.lessonBar[data-rewarded="true"] [data-slot="coin-balance"] { animation: balance-receive 400ms ease-out 1030ms both; }
+@keyframes balance-receive {
+  0%, 100% { scale: 1; }
+  35% { scale: 1.08; }
+}
+@keyframes mascot-bounce {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-17px) rotate(-3deg); }
+  57% { transform: translateY(0); }
+  77% { transform: translateY(-6px) rotate(2deg); }
+}
+.celebration .feedback { width: 100%; text-align: left; }
+.completionBadges { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
 .completionBadges > li {
   border-radius: 1.2rem;
   display: flex;
@@ -852,6 +879,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stopLink[data-state="current"] .node::before, .breathCircle[data-running="true"]::before { animation: none; }
+  .stopLink[data-state="current"] .node::before, .breathCircle[data-running="true"]::before, .mascotBounce { animation: none; }
+  .lessonBar[data-rewarded="true"] [data-slot="coin-balance"] { animation: none; }
   .node, .rewardNode, .chestLid { transition: none; }
 }
