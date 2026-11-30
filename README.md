@@ -6,7 +6,7 @@
 
 ---
 
-## 📱 Accès à l'application
+## Accès à l'application
 
 **[Accéder à la web-app](https://pierreschegerin.github.io/treat/)**
 
